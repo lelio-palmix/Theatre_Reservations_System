@@ -80,10 +80,10 @@ INSERT INTO rows (id, label, position, num_seats) VALUES
 
 -- Sample reservations: 4 reservations owned by exactly 2 users (admin1 and user1).
 INSERT INTO reservations (id, user_id, created_at) VALUES
-  (1, 1, '2026-05-20T10:00:00.000Z'),   -- admin1: 2 premium seats in row A
-  (2, 1, '2026-05-21T15:30:00.000Z'),   -- admin1: 3 normal seats in row D
-  (3, 3, '2026-05-22T09:15:00.000Z'),   -- user1:  4 normal seats in row E
-  (4, 3, '2026-05-23T18:45:00.000Z');   -- user1:  3 normal seats in row G
+  (1, 1, '2026-05-29 23:21:03'),   -- admin1: 2 premium seats in row A
+  (2, 1, '2026-05-21 15:30:00'),   -- admin1: 3 normal seats in row D
+  (3, 3, '2026-05-22 09:15:00'),   -- user1:  4 normal seats in row E
+  (4, 3, '2026-05-23 18:45:00');   -- user1:  3 normal seats in row G
 
 -- Sample seats: generate seats 1..num_seats for each row; premium for rows in position 0-1, normal otherwise.
 -- All seats start free (reservation_id = NULL); reserved seats are assigned right after.

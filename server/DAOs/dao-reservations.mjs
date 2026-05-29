@@ -5,6 +5,7 @@
 */
 
 import db from '../db/db.mjs';
+import dayjs from 'dayjs';
 
 const RELEASE_LOCK_SECONDS = 40; // a user cannot re-book a seat they released within this window
 
@@ -35,6 +36,7 @@ const listUserReservations = (userId) => {
       }
       try {
         const result = [];
+        // We need to fetch each reservation's seats in a separate query.
         for (const r of reservations)
           result.push({ id: r.id, createdAt: r.created_at, seats: await getReservationSeats(r.id) });
         resolve(result);
@@ -45,7 +47,7 @@ const listUserReservations = (userId) => {
   });
 };
 
-// All reservations in the system (admin view), with owner info and seats.
+// All reservations in the system (admin view only), with owner info and seats.
 const listAllReservations = () => {
   return new Promise((resolve, reject) => {
     const sql = `SELECT res.id, res.created_at, res.user_id, u.username
@@ -88,10 +90,15 @@ const getReservationById = (reservationId) => {
 // Seat ids the user released less than RELEASE_LOCK_SECONDS ago: still locked for them.
 const getLockedSeatIds = (userId) => {
   return new Promise((resolve, reject) => {
+    // Calculate the cutoff timestamp: releases before this time are not relevant anymore.
+    const cutoffTime = dayjs().subtract(RELEASE_LOCK_SECONDS, 'second').format('YYYY-MM-DD HH:mm:ss');
+
+    // Select the seat ids released by this user after the cutoff time.
     const sql = `SELECT seat_id FROM seat_releases
                  WHERE user_id = ?
-                   AND (strftime('%s','now') - strftime('%s', released_at)) < ?`;
-    db.all(sql, [userId, RELEASE_LOCK_SECONDS], (err, rows) => {
+                   AND released_at > ?`;
+
+    db.all(sql, [userId, cutoffTime], (err, rows) => {
       if (err)
         reject(err);
       else
@@ -127,8 +134,9 @@ const validateSeatsAvailable = async (seatIds, userId) => {
 // Insert a new reservation for a user, resolving to the new reservation id.
 const insertReservation = (userId) => {
   return new Promise((resolve, reject) => {
-    const sql = "INSERT INTO reservations (user_id, created_at) VALUES (?, datetime('now'))";
-    db.run(sql, [userId], function (err) {
+    const now = dayjs().format('YYYY-MM-DD HH:mm:ss')
+    const sql = "INSERT INTO reservations (user_id, created_at) VALUES (?, ?)";
+    db.run(sql, [userId, now], function (err) {
       if (err)
         reject(err);
       else
@@ -156,9 +164,10 @@ const assignSeats = (seatIds, reservationId) => {
 // thanks to the PRIMARY KEY (user_id, seat_id) on the seat_releases table.
 const recordRelease = (userId, seatId) => {
   return new Promise((resolve, reject) => {
+    const now = dayjs().format('YYYY-MM-DD HH:mm:ss');
     const sql = `INSERT OR REPLACE INTO seat_releases (user_id, seat_id, released_at)
-                 VALUES (?, ?, datetime('now'))`;
-    db.run(sql, [userId, seatId], function (err) {
+                 VALUES (?, ?, ?)`;
+    db.run(sql, [userId, seatId, now], function (err) {
       if (err)
         reject(err);
       else
@@ -167,7 +176,7 @@ const recordRelease = (userId, seatId) => {
   });
 };
 
-/* --- create by explicit seat selection (map) --- */
+// This function is used at reservation time to create a new reservation with a given set of seats.
 const createReservationBySeats = async (userId, seatIds) => {
   const check = await validateSeatsAvailable(seatIds, userId);
   if (!check.ok) return { success: false, ...check };
@@ -176,7 +185,7 @@ const createReservationBySeats = async (userId, seatIds) => {
   return { success: true, reservationId };
 };
 
-/* --- create by number + category (prefer same row) --- */
+// This function is used again to create a new reservation also with the seats in a category, trying to fit them in the same row if possible.
 const pickSeatsByNumber = (userId, category, count) => {
   return new Promise((resolve, reject) => {
     getLockedSeatIds(userId).then((lockedSet) => {
@@ -213,6 +222,7 @@ const pickSeatsByNumber = (userId, category, count) => {
   });
 };
 
+// This function is used at reservation time to create a new reservation with a given number of seats in a category.
 const createReservationByNumber = async (userId, category, count) => {
   const pick = await pickSeatsByNumber(userId, category, count);
   if (!pick.ok) return { success: false, reason: 'not_enough', category, available: pick.available };
@@ -221,7 +231,7 @@ const createReservationByNumber = async (userId, category, count) => {
   return { success: true, reservationId, seatIds: pick.seatIds };
 };
 
-/* --- modify: add seats to an existing reservation --- */
+// Add seats to an existing reservation, checking that they are available and not locked for this user.
 const addSeatsToReservation = async (reservationId, userId, seatIds) => {
   const check = await validateSeatsAvailable(seatIds, userId);
   if (!check.ok) return { success: false, ...check };
@@ -229,7 +239,6 @@ const addSeatsToReservation = async (reservationId, userId, seatIds) => {
   return { success: true };
 };
 
-/* --- modify: remove seats from a reservation (records a release per seat) --- */
 
 // Free a single seat only if it belongs to the given reservation.
 // Resolves to true if the seat was part of the reservation and has been freed.
@@ -265,6 +274,7 @@ const deleteReservationRow = (reservationId) => {
   });
 };
 
+// Remove a set of seats from a reservation, recording releases and deleting the reservation if it becomes empty.
 const removeSeatsFromReservation = async (reservationId, releasingUserId, seatIds) => {
   for (const seatId of seatIds) {
     const wasFreed = await freeSeatOfReservation(seatId, reservationId);
@@ -278,7 +288,7 @@ const removeSeatsFromReservation = async (reservationId, releasingUserId, seatId
   return { success: true, deletedReservation: remaining === 0 };
 };
 
-/* --- delete a whole reservation (records releases for all its seats) --- */
+// Delete a reservation with all its seats, recording releases for all of them.
 
 const deleteReservation = async (reservationId, releasingUserId) => {
   const seats = await getReservationSeats(reservationId);

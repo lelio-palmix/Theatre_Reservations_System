@@ -76,7 +76,7 @@ const isLoggedIn = (req, res, next) => {
   return res.status(401).json({ error: 'Not authenticated' });
 };
 
-// User must be logged in AND have completed the TOTP step AND be an admin:
+// User must be 1) Logged in 2) Be an admin and 3) Have completed the TOTP step:
 // only such a user may act on reservations owned by others.
 const isActingAdmin = (req, res, next) => {
   if (req.isAuthenticated() && req.user.isAdmin && req.session.method === 'totp')
