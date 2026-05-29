@@ -46,6 +46,8 @@ const getUser = (username, password) => {
         // Check the hashes with an async call, this operation may be CPU-intensive (and we don't want to block the server)
         crypto.scrypt(password, row.salt, 32, function (err, hashedPassword) {
           if (err) reject(err);
+
+          // Use timingSafeEqual to avoid timing attacks.
           if (!crypto.timingSafeEqual(Buffer.from(row.hash, 'hex'), hashedPassword))
             resolve(false);
           else
@@ -61,10 +63,15 @@ const updateLastTotpStep = (id, step) => {
   return new Promise((resolve, reject) => {
     const sql = 'UPDATE users SET last_totp_step=? WHERE id=?';
     db.run(sql, [step, id], function (err) {
-      if (err)
+      if (err) {
         reject(err);
-      else
+      }
+      // If no rows were updated, the user was not found (should not happen, but better be safe).
+      if (this.changes !== 1) {
+        resolve({ error: 'User not found.' });
+      } else {
         resolve(this.changes);
+      }
     });
   });
 };
