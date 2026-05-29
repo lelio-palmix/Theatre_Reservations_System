@@ -4,7 +4,7 @@
 import sqlite from 'sqlite3';
 
 // open the database
-const db = new sqlite.Database('theatre.db', (err) => {
+const db = new sqlite.Database('db/theatre.db', (err) => {
   if (err) throw err;
 });
 
