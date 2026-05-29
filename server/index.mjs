@@ -84,7 +84,7 @@ function verifyTotpToken(user, token) {
     algorithm: 'SHA1',
     digits: 6,
     period: 30,
-    secret: user.secret
+    secret: user.totp_secret
   });
   const delta = totp.validate({ token, window: 1 });
   if (delta === null)
@@ -326,7 +326,7 @@ app.post('/api/login-totp', isLoggedIn,
     if (!errors.isEmpty())
       return res.status(422).json({ errors: errors.array() });
 
-    if (!req.user.secret)
+    if (!req.user.totp_secret)
       return res.status(400).json({ error: 'Cannot authenticate with TOTP' });
 
     const success = verifyTotpToken(req.user, req.body.code);

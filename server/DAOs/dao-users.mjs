@@ -15,7 +15,7 @@ const getUserById = (id) => {
         resolve({ error: 'User not found.' });
       else {
         // Keep in the session only what the app needs (no hash/salt/secret).
-        const user = { id: row.id, username: row.username, isAdmin: row.is_admin === 1, canDoTotp: !!row.secret };
+        const user = { id: row.id, username: row.username, isAdmin: row.is_admin === 1, canDoTotp: !!row.totp_secret };
         resolve(user);
       }
     });
@@ -38,8 +38,8 @@ const getUser = (username, password) => {
           id: row.id,
           username: row.username,
           isAdmin: row.is_admin === 1,
-          canDoTotp: !!row.secret,
-          secret: row.secret,
+          canDoTotp: !!row.totp_secret,
+          totp_secret: row.totp_secret,
           lastTotpStep: row.last_totp_step
         };
 

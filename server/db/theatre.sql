@@ -17,7 +17,7 @@ CREATE TABLE users (
   hash        TEXT    NOT NULL,                     -- Hashed password for security
   salt        TEXT    NOT NULL,                     -- Salt used for password hashing
   is_admin    INTEGER NOT NULL DEFAULT 0,           -- Admin flag (1 if user can act as admin, 0 otherwise)
-  totp_secret TEXT                                  -- Per-user TOTP secret for 2FA (NULL if not required)
+  totp_secret TEXT,                                 -- Per-user TOTP secret for 2FA (NULL if not required)
   last_totp_step INTEGER                            -- Last successful TOTP step, to prevent re-use of codes within the same time window
 );
 
