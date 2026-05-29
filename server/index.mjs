@@ -38,12 +38,18 @@ passport.use(new LocalStrategy(async function verify(username, password, callbac
   return callback(null, user); // full user info (id, username, isAdmin, canDoTotp, secret, lastTotpStep)
 }));
 
-// Serialize the whole user object into the session.
+// Serialize the user by storing only its ID in the session cookie; the rest is retrieved from the DB at every request.
 passport.serializeUser(function (user, callback) {
-  callback(null, user.id); // Saves only the user id in the sessiont (we get it back from the DB in deserializeUser).
+  callback(null, user.id);
 });
 
-// Rebuild the current user from the session data.
+/**
+ * Deserializes the user starting from the ID saved in the session cookie.
+ * Querying the DB on every request (instead of relying on static cookie data)
+ * is a crucial security measure to:
+ * 1. Verify the user's existence and permissions in REAL-TIME (admin revocation in our case).
+ * 2. Retrieve the updated value of 'lastTotpStep', which is essential to prevent replay attacks.
+ */
 passport.deserializeUser(async (user, done) => {
     try {
         const userData = await userDao.getUserById(user);
