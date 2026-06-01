@@ -62,7 +62,7 @@ const getUser = (username, password) => {
 const updateLastTotpStep = (id, step) => {
   return new Promise((resolve, reject) => {
     const sql = 'UPDATE users SET last_totp_step=? WHERE id=?';
-    db.run(sql, [step, id], function (err) {
+    db.run(sql, [step, id], function (err) { // No arrow function here, we need "this" provided by sqlite to check how many rows were updated.
       if (err) {
         reject(err);
       }
