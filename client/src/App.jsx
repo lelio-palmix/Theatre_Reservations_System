@@ -1,35 +1,44 @@
-import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from '/vite.svg'
-import './App.css'
+import 'bootstrap/dist/css/bootstrap.min.css';
+import 'bootstrap-icons/font/bootstrap-icons.css';
+
+import { Routes, Route, Navigate } from 'react-router';
+import { Spinner } from 'react-bootstrap';
+
+import { GenericLayout, NotFoundLayout, LoginPage } from './components/Layout';
+import HomePage from './components/HomePage';
+import { MyReservationsPage, AllReservationsPage } from './components/Reservations';
+import { useAuth } from './contexts/AuthContext';
 
 function App() {
-  const [count, setCount] = useState(0)
+  const { loggedIn, loggedInTotp, user, loading } = useAuth();
+
+  if (loading) {
+    return <Spinner />;
+  }
 
   return (
-    <>
-      <div>
-        <a href="https://vite.dev" target="_blank">
-          <img src={viteLogo} className="logo" alt="Vite logo" />
-        </a>
-        <a href="https://react.dev" target="_blank">
-          <img src={reactLogo} className="logo react" alt="React logo" />
-        </a>
-      </div>
-      <h1>Vite + React</h1>
-      <div className="card">
-        <button onClick={() => setCount((count) => count + 1)}>
-          count is {count}
-        </button>
-        <p>
-          Edit <code>src/App.jsx</code> and save to test HMR
-        </p>
-      </div>
-      <p className="read-the-docs">
-        Click on the Vite and React logos to learn more
-      </p>
-    </>
-  )
+    <Routes>
+      <Route element={<GenericLayout />}>
+        {/* Public theatre map. */}
+        <Route path="/" element={<HomePage />} />
+
+        {/* Any logged-in user manages their own reservations. */}
+        <Route path="/reservations"
+          element={loggedIn ? <MyReservationsPage /> : <Navigate replace to="/login" />} />
+
+        {/* Only an admin acting with 2FA sees every reservation. */}
+        <Route path="/reservations/all"
+          element={(loggedIn && user?.isAdmin && loggedInTotp)
+            ? <AllReservationsPage />
+            : <Navigate replace to="/" />} />
+
+        <Route path="*" element={<NotFoundLayout />} />
+      </Route>
+
+      {/* Login flow (no main layout). */}
+      <Route path="/login" element={<LoginPage />} />
+    </Routes>
+  );
 }
 
-export default App
+export default App;
