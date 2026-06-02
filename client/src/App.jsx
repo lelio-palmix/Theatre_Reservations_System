@@ -19,14 +19,10 @@ function App() {
   return (
     <Routes>
       <Route element={<GenericLayout />}>
-        {/* Public theatre map. */}
         <Route path="/" element={<HomePage />} />
 
-        {/* Any logged-in user manages their own reservations. */}
-        <Route path="/reservations"
-          element={loggedIn ? <MyReservationsPage /> : <Navigate replace to="/login" />} />
+        <Route path="/reservations" element={loggedIn ? <MyReservationsPage /> : <Navigate replace to="/login" />} />
 
-        {/* Only an admin acting with 2FA sees every reservation. */}
         <Route path="/reservations/all"
           element={(loggedIn && user?.isAdmin && loggedInTotp)
             ? <AllReservationsPage />
@@ -35,7 +31,6 @@ function App() {
         <Route path="*" element={<NotFoundLayout />} />
       </Route>
 
-      {/* Login flow (no main layout). */}
       <Route path="/login" element={<LoginPage />} />
     </Routes>
   );
