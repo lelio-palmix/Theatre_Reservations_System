@@ -61,7 +61,7 @@ CREATE TABLE seat_releases (
 
 ------------------------------------------------------------------------------------------------------------------------------
 -- Sample data: 4 users (2 admins, 2 regular). Password is 'pwd' for everyone, each with a distinct salt.
--- Admin users store the exam TOTP secret for two-factor authentication.
+-- Admin users store the TOTP secret for two-factor authentication.
 INSERT INTO users (id, username, hash, salt, is_admin, totp_secret) VALUES
   (1, 'admin1', '131ef66e5c65ba5bff4e15a76e1c622c2fd304dd6240533844e5a3c43dfbce79', '9d467ca18edd0dc0245c6f9fbd0a9036', 1, 'LXBSMDTMSP2I5XFXIYRGFVWSFI'), -- Admin user 1
   (2, 'admin2', 'f683024a1ee0c214f1a8bc726fe34f3b2f205d2c760dbc3d098ec545df43a15c', 'b80b74e08e9345a0eb90e0cd540c557a', 1, 'LXBSMDTMSP2I5XFXIYRGFVWSFI'), -- Admin user 2
