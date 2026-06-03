@@ -1,0 +1,124 @@
+.theatre {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin: 30px 0;
+  min-width: fit-content;
+  user-select: none;
+}
+
+.theatre-row {
+  display: flex;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.theatre-row-label {
+  width: 40px;
+  font-weight: bold;
+  font-size: 1.2rem;
+  text-align: right;
+  margin-right: 20px;
+  color: #495057;
+}
+
+.seat {
+  width: 40px;
+  height: 40px;
+  margin: 0 5px;
+  border-radius: 8px 8px 4px 4px;
+  border: 2px solid #adb5bd;
+  background-color: #e9ecef;
+  font-size: 0.9rem;
+  font-weight: bold;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  transition: all 0.2s ease-in-out;
+  color: #495057;
+}
+
+.seat--clickable {
+  cursor: pointer;
+}
+.seat--clickable:hover {
+  transform: scale(1.1) translateY(-2px);
+  box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+}
+
+.seat--available {
+  background-color: #d4edda;
+  border-color: #c3e6cb;
+  color: #155724;
+}
+
+.seat--occupied {
+  background-color: #f8d7da;
+  border-color: #f5c6cb;
+  color: #721c24;
+  cursor: not-allowed;
+  opacity: 0.8;
+}
+
+.seat--selected {
+  background-color: #cce5ff;
+  border-color: #007bff;
+  color: #004085;
+  box-shadow: 0 0 0 2px rgba(0, 123, 255, 0.25);
+}
+
+.seat--premium {
+  border-color: #ffc107;
+  border-width: 3px;
+}
+
+.seat--owned {
+  background-color: #a3d9b1;
+  border-color: #28a745;
+  color: #155724;
+  border-width: 3px;
+}
+
+.seat--add {
+  background-color: #d1ecf1;
+  border-color: #17a2b8;
+  color: #0c5460;
+  border-style: dashed;
+  border-width: 3px;
+}
+
+.seat--remove {
+  background-color: #f8d7da;
+  border-color: #dc3545;
+  color: #721c24;
+  border-style: dashed;
+  border-width: 3px;
+  text-decoration: line-through;
+}
+
+.theatre-legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 20px;
+  margin-bottom: 25px;
+  font-size: 0.95rem;
+  padding: 15px;
+  background-color: #f8f9fa;
+  border-radius: 8px;
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.legend-swatch {
+  width: 28px;
+  height: 28px;
+  margin: 0;
+  font-size: 0.8rem;
+  flex-shrink: 0;
+}
