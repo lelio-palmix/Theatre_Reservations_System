@@ -25,7 +25,6 @@ function AuthProvider({ children }) {
   const navigate = useNavigate();
 
   // Check the existing session ONCE, when the app is mounted.
-  // A spinner is shown until this finishes.
   useEffect(() => {
     let isActive = true;
     API.getUserInfo()
@@ -33,6 +32,9 @@ function AuthProvider({ children }) {
         setUser(u);
         setLoggedIn(true);
         setLoggedInTotp(!!u.isTotp);
+      })
+      .catch(() => {
+        // No session or session expired. Nothing to do, the user will see the login page.
       })
       .finally(() => {
         if (isActive) setLoading(false);
@@ -47,7 +49,7 @@ function AuthProvider({ children }) {
   // Navigation is NOT done here: the /login page re-renders and decides where
   // to go (admin choice, or straight to the map) based on the new state.
   const login = async (credentials) => {
-    const user = await API.logIn(credentials); // { id, username, isAdmin, canDoTotp }
+    const user = await API.logIn(credentials);
     setUser(user);
     setLoggedIn(true);
     setLoggedInTotp(false);
@@ -65,6 +67,8 @@ function AuthProvider({ children }) {
   const logout = async () => {
     try {
       await API.logOut();
+    } catch (e) {
+      // Ignore errors, we want to log out locally even if the server call fails.
     } finally { // Always clear the state and navigate to login, even if the server call fails.
       setUser(null);
       setLoggedIn(false);
