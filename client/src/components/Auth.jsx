@@ -78,7 +78,7 @@ function LoginForm() {
 
 /* Shown right after login, only to admins. The admin chooses whether to also
    act as admin (which requires 2FA) or continue as a normal user.            */
-function AdminChoice({ onProceed }) {
+function AdminChoice(props) {
   const navigate = useNavigate();
 
   return (
@@ -90,7 +90,7 @@ function AdminChoice({ onProceed }) {
           reservations of any user and requires a second authentication factor
           (2FA). Otherwise you can continue as a normal user.
         </p>
-        <Button onClick={onProceed}>
+        <Button onClick={props.onProceed}>
           Yes, continue with 2FA
         </Button>
         <Button variant="secondary" className="ms-2" onClick={() => navigate('/')}>
