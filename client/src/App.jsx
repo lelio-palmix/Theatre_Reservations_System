@@ -10,7 +10,7 @@ import { MyReservationsPage, AllReservationsPage } from './components/Reservatio
 import { useAuth } from './contexts/AuthContext';
 
 function App() {
-  const { loggedIn, loggedInTotp, user, loading } = useAuth();
+  const { loggedIn, loading } = useAuth();
 
   if (loading) {
     return <Spinner />;
@@ -23,10 +23,7 @@ function App() {
 
         <Route path="/reservations" element={loggedIn ? <MyReservationsPage /> : <Navigate replace to="/login" />} />
 
-        <Route path="/reservations/all"
-          element={(loggedIn && user?.isAdmin && loggedInTotp)
-            ? <AllReservationsPage />
-            : <Navigate replace to="/" />} />
+        <Route path="/reservations/all" element={<AllReservationsPage />} />
 
         <Route path="*" element={<NotFoundLayout />} />
       </Route>
