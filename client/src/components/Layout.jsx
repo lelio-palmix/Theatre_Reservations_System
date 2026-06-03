@@ -36,31 +36,24 @@ function NotFoundLayout() {
   );
 }
 
+// Rendered through GenericLayout's <Outlet>, so it returns only its content.
 function LoginPage() {
   const { loggedIn, loggedInTotp, user } = useAuth();
   // Whether the admin chose to proceed to the TOTP step.
   const [showTotp, setShowTotp] = useState(false);
 
-  let content;
   if (!loggedIn) {
     // Step 1: ask for the credentials.
-    content = <LoginForm />;
-  } else if (user?.canDoTotp && !loggedInTotp) {
+    return <LoginForm />;
+  }
+  if (user?.canDoTotp && !loggedInTotp) {
     // Step 2/3: admin who has not completed 2FA yet.
-    content = showTotp
+    return showTotp
       ? <TotpForm />
       : <AdminChoice onProceed={() => setShowTotp(true)} />;
-  } else {
-    // Normal user, or admin already acting: nothing to do here.
-    content = <Navigate replace to="/" />;
   }
-
-  return (
-    <>
-      <Navigation />
-      <Container fluid>{content}</Container>
-    </>
-  );
+  // Normal user, or admin already acting: nothing to do here.
+  return <Navigate replace to="/" />;
 }
 
 export { GenericLayout, NotFoundLayout, LoginPage };
