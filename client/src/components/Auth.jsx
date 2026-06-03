@@ -164,12 +164,12 @@ function TotpForm() {
 
 function LogoutButton() {
   const { logout } = useAuth();
-  return <Button variant="outline-light" className="rounded-pill px-4" onClick={logout}>Logout</Button>;
+  return <Button variant="outline-light" onClick={logout}>Logout</Button>;
 }
 
 function LoginButton() {
   const navigate = useNavigate();
-  return <Button variant="light" className="rounded-pill px-4 text-dark fw-bold" onClick={() => navigate('/login')}>Login</Button>;
+  return <Button variant="light" onClick={() => navigate('/login')}>Login</Button>;
 }
 
 export { LoginForm, AdminChoice, TotpForm, LogoutButton, LoginButton };
