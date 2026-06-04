@@ -35,28 +35,7 @@ const listSeatsWithStatus = () => {
   });
 };
 
-// Return a single seat (with row label) by its id, or { error } if missing.
-const getSeatById = (seatId) => {
-  return new Promise((resolve, reject) => {
-    const sql = `SELECT s.id, r.label AS row_label, s.number, s.category, s.row_id, s.reservation_id
-                 FROM seats s JOIN rows r ON r.id = s.row_id
-                 WHERE s.id = ?`;
-    db.get(sql, [seatId], (err, s) => {
-      if (err)
-        reject(err);
-      else if (s === undefined)
-        resolve({ error: 'Seat not found.' });
-      else
-        resolve({
-          id: s.id, row: s.row_label, number: s.number, category: s.category,
-          rowId: s.row_id, reservationId: s.reservation_id
-        });
-    });
-  });
-};
-
 export default {
   listRows,
-  listSeatsWithStatus,
-  getSeatById
+  listSeatsWithStatus
 };
