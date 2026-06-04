@@ -6,7 +6,12 @@ import { useAuth } from '../contexts/AuthContext';
 import API from '../API';
 
 function HomePage() {
-  const { loggedIn } = useAuth();
+  const { loggedIn, user, loggedInTotp } = useAuth();
+
+  // An admin acting with 2FA cannot book seats: they only manage other users' reservations.
+  const actingAdmin = !!(user?.isAdmin && loggedInTotp);
+  // Seats can be selected and booked only by a logged-in user who is NOT an acting admin.
+  const canBook = loggedIn && !actingAdmin;
 
   const [seats, setSeats] = useState([]);
   const [selected, setSelected] = useState(new Set()); // seat ids selected to book
@@ -35,13 +40,13 @@ function HomePage() {
 
   // Color rule for the map.
   const getSeatState = (seat) => {
-    if (loggedIn && selected.has(seat.id)) return 'selected';
+    if (canBook && selected.has(seat.id)) return 'selected';
     return seat.occupied ? 'occupied' : 'available';
   };
 
-  // Toggle a free seat in/out of the selection (for logged in user only).
+  // Toggle a free seat in/out of the selection (only for a user allowed to book).
   const onSeatClick = (seat) => {
-    if (!loggedIn) return;
+    if (!canBook) return;
     setSelected((prev) => {
       const next = new Set(prev);
       if (next.has(seat.id)) // Delete if already selected, otherwise add it.
@@ -105,13 +110,13 @@ function HomePage() {
         <TheatreMap
           seats={seats}
           getSeatState={getSeatState}
-          onSeatClick={loggedIn ? onSeatClick : undefined}
+          onSeatClick={canBook ? onSeatClick : undefined}
         />
       </div>
 
-      <MapLegend extra={loggedIn ? [{ cls: 'seat--selected', label: 'Selected' }] : []} />
+      <MapLegend extra={canBook ? [{ cls: 'seat--selected', label: 'Selected' }] : []} />
 
-      {loggedIn ? (
+      {canBook ? (
         <>
           <Card className="mt-3">
             <Card.Body>
@@ -137,6 +142,11 @@ function HomePage() {
             </Card.Body>
           </Card>
         </>
+      ) : actingAdmin ? (
+        <Alert variant="info" className="mt-3">
+          As an admin acting with 2FA you cannot book seats: you can only edit or delete
+          other users' reservations in the “All Reservations” page.
+        </Alert>
       ) : (
         <Alert variant="info" className="mt-3">
           Log in to book seats.

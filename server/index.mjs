@@ -82,6 +82,18 @@ const isActingAdmin = (req, res, next) => {
   return res.status(403).json({ error: 'You are not authorized to view this page' });
 };
 
+/** True when the request comes from an admin who has completed the TOTP second factor. **/
+const isActingAdminReq = (req) => req.user.isAdmin && req.session.method === 'totp';
+
+/** Authorization for modifying/deleting an existing reservation.
+ *  - A regular user (or an admin who has NOT done the TOTP step) may act only on their own reservations.
+ *  - An acting admin (admin + TOTP) may act ONLY on other users' reservations, never their own.
+ */
+function canModifyReservation(req, reservation) {
+  const isOwner = reservation.userId === req.user.id;
+  return isActingAdminReq(req) ? !isOwner : isOwner;
+}
+
 /** Verify a TOTP token for a user, with replay protection via lastTotpStep. **/
 function verifyTotpToken(user, token) {
   const totp = new TOTP({
@@ -176,6 +188,11 @@ app.post('/api/reservations', isLoggedIn,
     if (!errors.isEmpty())
       return res.status(422).json({ error: 'Invalid input' });
 
+    // An acting admin (admin who completed 2FA) cannot book seats; booking is reserved
+    // for regular users and for admins who have NOT performed the TOTP second factor.
+    if (isActingAdminReq(req))
+      return res.status(403).json({ error: 'An admin acting with 2FA cannot book seats' });
+
     const { seatIds, category, count } = req.body;
 
     const bySeats = Array.isArray(seatIds);
@@ -217,10 +234,9 @@ app.put('/api/reservations/:id/seats', isLoggedIn,
       if (!reservation)
         return res.status(404).json({ error: 'Reservation not found' });
 
-      // Only the owner or an acting admin can modify a reservation.
-      const isOwner = reservation.userId === req.user.id;
-      const actingAdmin = req.user.isAdmin && req.session.method === 'totp';
-      if (!isOwner && !actingAdmin)
+      // A regular user may modify only their own reservation; an acting admin may
+      // modify only OTHER users' reservations (never their own).
+      if (!canModifyReservation(req, reservation))
         return res.status(403).json({ error: 'Not authorized to modify this reservation' });
 
       const result = await reservationDao.addSeatsToReservation(reservation.id, req.user.id, req.body.seatIds);
@@ -250,9 +266,10 @@ app.delete('/api/reservations/:id/seats', isLoggedIn,
       const reservation = await reservationDao.getReservationById(req.params.id);
       if (!reservation)
         return res.status(404).json({ error: 'Reservation not found' });
-      const isOwner = reservation.userId === req.user.id;
-      const actingAdmin = req.user.isAdmin && req.session.method === 'totp';
-      if (!isOwner && !actingAdmin)
+
+      // A regular user may modify only their own reservation; an acting admin may
+      // modify only OTHER users' reservations (never their own).
+      if (!canModifyReservation(req, reservation))
         return res.status(403).json({ error: 'Not authorized to modify this reservation' });
 
       // The release (40s lock) is recorded against the user who is removing the seats.
@@ -277,9 +294,10 @@ app.delete('/api/reservations/:id', isLoggedIn,
       const reservation = await reservationDao.getReservationById(req.params.id);
       if (!reservation)
         return res.status(404).json({ error: 'Reservation not found' });
-      const isOwner = reservation.userId === req.user.id;
-      const actingAdmin = req.user.isAdmin && req.session.method === 'totp';
-      if (!isOwner && !actingAdmin)
+
+      // A regular user may delete only their own reservation; an acting admin may
+      // delete only OTHER users' reservations (never their own).
+      if (!canModifyReservation(req, reservation))
         return res.status(403).json({ error: 'Not authorized to delete this reservation' });
 
       const result = await reservationDao.deleteReservation(reservation.id, req.user.id);

@@ -2,13 +2,14 @@ import { useState, useEffect } from 'react';
 import { Alert, Button, Card, Spinner, Badge, Stack } from 'react-bootstrap';
 import dayjs from 'dayjs';
 import { TheatreMap, MapLegend } from './TheatreMap';
+import { useAuth } from '../contexts/AuthContext';
 import API from '../API';
 
 /* A single reservation in the list, showing its seats and creation date, and offering buttons to manage or delete it.
 *  The `owner` prop is only shown for acting admins, and `onManage` is disabled for non-admins.
 */
 function ReservationCard(props) {
-  const { reservation, owner, onManage, onDelete, busy } = props;
+  const { reservation, owner, onManage, onDelete, busy, canManage } = props;
   return (
     <Card className="mb-3">
       <Card.Body>
@@ -31,15 +32,19 @@ function ReservationCard(props) {
               ))}
             </div>
           </div>
-          <Stack direction="horizontal" gap={2} className="mt-2">
-            <Button size="sm" onClick={() => onManage(reservation)} disabled={busy}>
-              Manage on map
-            </Button>
-            <Button size="sm" variant="outline-danger"
-              onClick={() => onDelete(reservation)} disabled={busy}>
-              Delete
-            </Button>
-          </Stack>
+          {canManage ? (
+            <Stack direction="horizontal" gap={2} className="mt-2">
+              <Button size="sm" onClick={() => onManage(reservation)} disabled={busy}>
+                Manage on map
+              </Button>
+              <Button size="sm" variant="outline-danger"
+                onClick={() => onDelete(reservation)} disabled={busy}>
+                Delete
+              </Button>
+            </Stack>
+          ) : (
+            <span className="text-muted small mt-2">Acting as admin: cannot edit</span>
+          )}
         </div>
       </Card.Body>
     </Card>
@@ -214,6 +219,13 @@ function AllReservationsPage() {
    endpoint to use and whether to show the owner.                             */
 function ReservationsPage(props) {
   const { mine } = props;
+  const { user, loggedInTotp } = useAuth();
+
+  // An admin acting with 2FA may modify/delete only other users' reservations, never
+  // their own. Everyone else manages only their own reservations.
+  const actingAdmin = !!(user?.isAdmin && loggedInTotp);
+  const canManage = (r) => actingAdmin ? (!mine && r.userId !== user.id) : mine;
+
   const [reservations, setReservations] = useState([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState('');
@@ -281,6 +293,7 @@ function ReservationsPage(props) {
             onManage={setManaged}
             onDelete={handleDelete}
             busy={busy}
+            canManage={canManage(r)}
           />
         ))
       )}
