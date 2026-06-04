@@ -17,6 +17,10 @@ function BookingForm(props) {
     // Seats are physical objects: a positive integer is expected.
     const n = parseInt(count, 10);
 
+    if (isNaN(n) || n < 1) {
+      props.onResult({ type: 'warning', text: 'Please enter a valid number of seats.' });
+      return;
+    }
     setWaiting(true);
     API.createReservationByNumber(category, n)
       .then((res) => {
