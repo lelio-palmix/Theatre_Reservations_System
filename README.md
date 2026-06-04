@@ -91,5 +91,3 @@ Password is `pwd` for every account.
 - `user2` / `pwd` — regular user with no reservations.
 - `admin1` / `pwd` — admin user with reservations; requires 2FA to act as admin.
 - `admin2` / `pwd` — admin user with no reservations; requires 2FA to act as admin.
-
-Both admins share the same TOTP secret: `LXBSMDTMSP2I5XFXIYRGFVWSFI`.
