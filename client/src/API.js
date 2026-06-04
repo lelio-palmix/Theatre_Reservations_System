@@ -92,7 +92,7 @@ const createReservationByNumber = async (category, count) => {
 // Add seats to an existing reservation.
 const addSeats = async (reservationId, seatIds) => {
   return getJson(fetch(SERVER_URL + `reservations/${reservationId}/seats`, {
-    method: 'PUT',
+    method: 'POST',
     credentials: 'include',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ seatIds }),

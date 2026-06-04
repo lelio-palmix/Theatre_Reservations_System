@@ -213,9 +213,9 @@ app.post('/api/reservations', isLoggedIn,
   }
 );
 
-// PUT /api/reservations/:id/seats: Add seats to an existing reservation.
+// POST /api/reservations/:id/seats: Add seats to an existing reservation.
 // Owner can edit their own; an acting admin can edit anyone's.
-app.put('/api/reservations/:id/seats', isLoggedIn,
+app.post('/api/reservations/:id/seats', isLoggedIn,
   [
     check('id').isInt({ min: 1 }).toInt(), // ID sanitization is required.
     check('seatIds').isArray({ min: 1 }),
