@@ -27,7 +27,7 @@
   Response: every reservation with owner `[{ id, createdAt, userId, username, seats: [...] }]`.
 - `POST /api/reservations` — body is **either** `{ seatIds: [int] }` **or** `{ category, count }` (exactly one).
   Response: `{ success: true, reservationId }` (by-number also returns `seatIds`); `422 { error, reason }` on failure.
-- `PUT /api/reservations/:id/seats` — owner/acting admin; param `:id`, body `{ seatIds: [int] }` (seats to add).
+- `POST /api/reservations/:id/seats` — owner/acting admin; param `:id`, body `{ seatIds: [int] }` (seats to add).
   Response: `{ success: true }`; `403`/`404`/`422` on auth, missing, or invalid input.
 - `DELETE /api/reservations/:id/seats` — owner/acting admin; param `:id`, body `{ seatIds: [int] }` (seats to remove).
   Response: `{ success: true, deletedReservation }` (`true` if it became empty; starts the 40s re-book lock).
@@ -82,6 +82,18 @@
 
 ### Editing a reservation on the map
 ![Editing a reservation on the map](./img/reservation-edit.png)
+
+### Admin login: choice to act as admin (2FA)
+![Admin choice to use 2FA](./img/admin-choice.png)
+
+### Two-factor authentication step
+![TOTP code form](./img/admin-totp.png)
+
+### Theatre map as an acting admin (2FA verified)
+![Theatre map as acting admin](./img/admin-map-2fa.png)
+
+### All reservations (acting admin only)
+![All reservations as acting admin](./img/admin-all-reservations.png)
 
 ## Users Credentials
 

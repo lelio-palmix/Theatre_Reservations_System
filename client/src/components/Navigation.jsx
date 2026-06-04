@@ -17,7 +17,7 @@ function Navigation() {
           <Navbar.Toggle />
           <Navbar.Collapse> {/* Expand="md", Toggle and Collapse for responsive design */ }
 
-            <Nav className="me-auto">
+            <Nav className="mx-auto">
 
               <Nav.Link as={NavLink} to="/" end>
                 <i className="bi bi-grid-3x3-gap-fill me-2" />
