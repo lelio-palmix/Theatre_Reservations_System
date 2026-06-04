@@ -18,12 +18,8 @@ function LoginForm() {
     event.preventDefault();
     setErrorMessage('');
 
-    if (!username.trim()) {
-      setErrorMessage('Username cannot be empty');
-      return;
-    }
-    if (!password) {
-      setErrorMessage('Password cannot be empty');
+    if (!username.trim() || !password) {
+      setErrorMessage('Please enter both username and password');
       return;
     }
 
