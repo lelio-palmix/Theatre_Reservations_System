@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect } from 'react';
 import { Alert, Button, Card, Spinner, Badge } from 'react-bootstrap';
 import { TheatreMap, MapLegend } from './TheatreMap';
 import BookingForm from './BookingForm';
@@ -15,7 +15,7 @@ function HomePage() {
   const [feedback, setFeedback] = useState(null); // { type, text }
   const [waiting, setWaiting] = useState(false);
 
-  const loadSeats = useCallback(() => {
+  const loadSeats = () => {
     setLoading(true);
     API.getSeats()
       .then((s) => {
@@ -23,14 +23,15 @@ function HomePage() {
         setLoadError('');
         // Drop from the selection any seat that is no longer free (e.g. just
         // booked by another user), so the map colors stay truthful.
-        const freeIds = new Set(s.filter((x) => !x.occupied).map((x) => x.id));
+        const freeIds = new Set(s.filter((x) => !x.occupied).map((x) => x.id)); // Save only the free seat ids.
         setSelected((prev) => new Set([...prev].filter((id) => freeIds.has(id))));
       })
       .catch((err) => setLoadError(API.getErrorMessage(err)))
       .finally(() => setLoading(false));
-  }, []);
+  };
 
-  useEffect(() => { loadSeats(); }, [loadSeats]);
+  // Load the theatre map once, on mount.
+  useEffect(() => { loadSeats(); }, []);
 
   // Color rule for the map.
   const getSeatState = (seat) => {
@@ -38,13 +39,15 @@ function HomePage() {
     return seat.occupied ? 'occupied' : 'available';
   };
 
-  // Toggle a free seat in/out of the selection (guests cannot select).
+  // Toggle a free seat in/out of the selection (for logged in user only).
   const onSeatClick = (seat) => {
     if (!loggedIn) return;
     setSelected((prev) => {
       const next = new Set(prev);
-      if (next.has(seat.id)) next.delete(seat.id);
-      else next.add(seat.id);
+      if (next.has(seat.id)) // Delete if already selected, otherwise add it.
+        next.delete(seat.id);
+      else
+        next.add(seat.id);
       return next;
     });
   };
@@ -112,7 +115,7 @@ function HomePage() {
         <>
           <Card className="mt-3">
             <Card.Body>
-              <Card.Title>Book the selected seats</Card.Title>
+              <Card.Title>Select seats to book</Card.Title>
               <p className="mb-2">
                 Selected: <Badge bg="primary">{selected.size}</Badge>
               </p>
@@ -129,7 +132,7 @@ function HomePage() {
 
           <Card className="mt-3">
             <Card.Body>
-              <Card.Title>Book by number and category</Card.Title>
+              <Card.Title>Or book by:</Card.Title>
               <BookingForm onResult={onBookingResult} />
             </Card.Body>
           </Card>
