@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect } from 'react';
 import { Alert, Button, Card, Spinner, Badge, Stack } from 'react-bootstrap';
 import dayjs from 'dayjs';
 import { TheatreMap, MapLegend } from './TheatreMap';
@@ -60,7 +60,7 @@ function ReservationManager(props) {
   const [feedback, setFeedback] = useState(null);
   const [waiting, setWaiting] = useState(false);
 
-  const loadSeats = useCallback(() => {
+  const loadSeats = () => {
     setLoading(true);
     API.getSeats()
       .then((s) => {
@@ -72,9 +72,10 @@ function ReservationManager(props) {
       })
       .catch((err) => setLoadError(API.getErrorMessage(err)))
       .finally(() => setLoading(false));
-  }, []);
+  };
 
-  useEffect(() => { loadSeats(); }, [loadSeats]);
+  // Load the theatre map once, on mount.
+  useEffect(() => { loadSeats(); }, []);
 
   const getSeatState = (seat) => {
     if (toRemove.has(seat.id)) return 'remove';
@@ -223,16 +224,17 @@ function ReservationsPage(props) {
   // A `silent` reload refreshes the data without showing the full-page spinner.
   // This matters while the editor is open: toggling `loading` here would unmount
   // ReservationManager and remount it from the (now stale) `managed` reservation.
-  const load = useCallback((silent = false) => {
+  const load = (silent = false) => {
     if (!silent) setLoading(true);
     const fetcher = mine ? API.getMyReservations : API.getAllReservations;
     fetcher()
       .then((r) => { setReservations(r); setLoadError(''); })
       .catch((err) => setLoadError(API.getErrorMessage(err)))
       .finally(() => { if (!silent) setLoading(false); });
-  }, [mine]);
+  };
 
-  useEffect(() => { load(); }, [load]);
+  // Load the reservations once, on mount.
+  useEffect(() => { load(); }, []);
 
   const handleDelete = (reservation) => {
     setBusy(true);
