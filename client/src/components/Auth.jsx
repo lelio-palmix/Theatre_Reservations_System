@@ -131,7 +131,7 @@ function TotpForm() {
     <Row className="justify-content-center">
       <Col md={6} lg={5}>
         <h2 className="my-3">Two-Factor Authentication</h2>
-        <p>Please enter the 6-digit code from your authenticator app.</p>
+        <p>Please enter the 6-digit code from your authenticator app:</p>
         <Form onSubmit={handleSubmit}>
           {errorMessage &&
             <Alert variant="danger" dismissible onClose={() => setErrorMessage('')}>
@@ -139,7 +139,6 @@ function TotpForm() {
             </Alert>}
 
           <Form.Group className="mb-3" controlId="totp-code">
-            <Form.Label>Code</Form.Label>
             <Form.Control
               type="text"
               inputMode="numeric"
@@ -151,7 +150,7 @@ function TotpForm() {
           </Form.Group>
 
           <Button type="submit" disabled={waiting}>
-            {waiting ? 'Verifying…' : 'Validate'}
+            {waiting ? 'Verifying…' : 'Submit'}
           </Button>
           <Button variant="secondary" className="ms-2" onClick={() => navigate('/')}>
             Continue as a normal user

@@ -144,8 +144,8 @@ function HomePage() {
         </>
       ) : actingAdmin ? (
         <Alert variant="info" className="mt-3">
-          As an admin acting with 2FA you cannot book seats: you can only edit or delete
-          other users' reservations in the “All Reservations” page.
+          As an admin authenticated with 2FA, you cannot create new reservations! You can only edit
+          other users' existing reservations.
         </Alert>
       ) : (
         <Alert variant="info" className="mt-3">

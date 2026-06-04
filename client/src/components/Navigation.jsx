@@ -1,4 +1,4 @@
-import { Navbar, Nav, Container, Badge, Button } from 'react-bootstrap';
+import { Navbar, Nav, Container, Button } from 'react-bootstrap';
 import { Link, NavLink } from 'react-router';
 import { useAuth } from '../contexts/AuthContext';
 import { LoginButton, LogoutButton } from './Auth';
@@ -43,8 +43,17 @@ function Navigation() {
               {loggedIn &&
                 <Navbar.Text className="me-4">
                   Welcome, <strong>{user.username}</strong>
-                  {user.isAdmin && <Badge bg="danger" className="ms-2">Admin</Badge>}
-                  {loggedInTotp && <Badge bg="success" className="ms-1">2FA</Badge>}
+                  {user.isAdmin && loggedInTotp ? (
+                    <i
+                      className="bi bi-key-fill text-warning ms-2"
+                      title="Admin verified with 2FA"
+                    />
+                  ) : (
+                    <i
+                      className="bi bi-person-fill text-secondary ms-2"
+                      title="Standard user"
+                    />
+                  )}
                 </Navbar.Text>
               }
               {loggedIn ? (
