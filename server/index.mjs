@@ -25,9 +25,6 @@ const corsOptions = {
 app.use(cors(corsOptions));
 
 
-const MAX_SEATS_PER_BOOKING = 110; // Upper bound for a "by number" booking: the theatre's total capacity.
-
-
 /* Passport configuration */
 
 // Local strategy: look up a user with a matching username and password.
@@ -181,7 +178,7 @@ app.post('/api/reservations', isLoggedIn,
     check('seatIds').optional().isArray({ min: 1 }),
     check('seatIds.*').optional().isInt({ min: 1 }),
     check('category').optional().isIn(['premium', 'normal']),
-    check('count').optional().isInt({ min: 1, max: MAX_SEATS_PER_BOOKING }),
+    check('count').optional().isInt({ min: 1 }),
   ],
   async (req, res) => {
     const errors = validationResult(req).formatWith(errorFormatter);
