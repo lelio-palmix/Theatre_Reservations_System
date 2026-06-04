@@ -45,7 +45,7 @@ function Navigation() {
                   Welcome, <strong>{user.username}</strong>
                   {user.isAdmin && loggedInTotp ? (
                     <i
-                      className="bi bi-key-fill text-warning ms-2"
+                      className="bi bi-lock-fill text-warning ms-2"
                       title="Admin verified with 2FA"
                     />
                   ) : (

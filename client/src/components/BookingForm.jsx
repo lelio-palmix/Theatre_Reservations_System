@@ -54,12 +54,11 @@ function BookingForm(props) {
             <Form.Control
               type="number"
               min={1}
-              max={110} 
               step={1}
               value={count}
               onChange={(ev) => setCount(ev.target.value)}
             /> 
-          </Form.Group> {/* Maximum 110 seats in our theatre. */}
+          </Form.Group>
         </Col>
         <Col xs={12} sm={4}>
           <Button type="submit" className="w-100" disabled={waiting}> {/* Full width on small screens. */}
