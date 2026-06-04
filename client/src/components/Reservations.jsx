@@ -163,7 +163,7 @@ function ReservationManager(props) {
   return (
     <div className="my-2">
       <div className="d-flex justify-content-between align-items-center flex-wrap">
-        <h2>Manage reservation</h2>
+        <h2 className="mb-4">Manage reservation</h2>
         <Button variant="secondary" onClick={onBack} disabled={waiting}>
           Back to reservations
         </Button>
