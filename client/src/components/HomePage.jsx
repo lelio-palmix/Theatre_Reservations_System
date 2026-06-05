@@ -69,7 +69,7 @@ function HomePage() {
     setWaiting(true);
     API.createReservationBySeats(seatIds)
       .then(() => {
-        setFeedback({ type: 'success', text: `Reservation confirmed: ${labels}` });
+        setFeedback({ type: 'success', text: `Reservation confirmed: ${labels}. For more detail check in "My Reservations".` });
         setSelected(new Set());
         loadSeats();
       })

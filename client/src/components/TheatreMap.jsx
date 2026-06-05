@@ -80,7 +80,7 @@ function MapLegend(props) {
   ];
   const items = [...base, ...props.extra];
 
-  const all = [...items, { cls: 'seat--premium', label: 'Premium (gold border)' }];
+  const all = [...items, { cls: 'seat--premium', label: 'Premium' }];
 
   return (
     <div className="theatre-legend">

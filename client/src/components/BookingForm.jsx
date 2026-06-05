@@ -27,7 +27,7 @@ function BookingForm(props) {
         const n2 = (res.seatIds || []).length || n;
         props.onResult({
           type: 'success',
-          text: `Reservation confirmed: ${n2} ${category} seat${n2 > 1 ? 's' : ''}.`,
+          text: `Reservation confirmed: ${n2} ${category} seat${n2 > 1 ? 's' : ''}. For more detail check in "My Reservations".`,
           changed: true,
         });
         setCount(1);
