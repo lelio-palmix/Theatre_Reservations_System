@@ -117,17 +117,27 @@ const getSeatForCheck = (seatId) => {
 };
 
 // Validate that the requested seats are free and not locked for this user.
-// Returns { ok: true } or { ok: false, ...error } describing the first problem found.
+// Collects ALL the offending seats so the user gets the full list (e.g. every
+// seat already taken), not just the first one. Returns { ok: true } or
+// { ok: false, reason, seats } reporting the most relevant problem found.
 const validateSeatsAvailable = async (seatIds, userId) => {
   const locked = await getLockedSeatIds(userId);
+  const notFound = [];
+  const alreadyReserved = [];
+  const tooEarly = [];
   for (const seatId of seatIds) {
     const seat = await getSeatForCheck(seatId);
-    if (!seat) return { ok: false, reason: 'not_found', seatId };
-    if (seat.reservation_id !== null)
-      return { ok: false, reason: 'already_reserved', seat: `${seat.row_label}${seat.number}` };
-    if (locked.has(seatId))
-      return { ok: false, reason: 'too_early', seat: `${seat.row_label}${seat.number}` };
+    if (!seat)
+      notFound.push(seatId);
+    else if (seat.reservation_id !== null)
+      alreadyReserved.push(`${seat.row_label}${seat.number}`);
+    else if (locked.has(seatId))
+      tooEarly.push(`${seat.row_label}${seat.number}`);
   }
+  // Report one reason at a time, but with every seat affected by it.
+  if (notFound.length) return { ok: false, reason: 'not_found', seats: notFound };
+  if (alreadyReserved.length) return { ok: false, reason: 'already_reserved', seats: alreadyReserved };
+  if (tooEarly.length) return { ok: false, reason: 'too_early', seats: tooEarly };
   return { ok: true };
 };
 

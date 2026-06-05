@@ -112,14 +112,27 @@ const errorFormatter = ({ location, msg, param }) => {
   return `${location}[${param}]: ${msg}`;
 };
 
+// Join seat labels in a human-friendly way: "A1", "A1 and A2", "A1, A2 and A3".
+function joinSeats(seats) {
+  if (seats.length <= 1) return seats[0] ?? '';
+  return `${seats.slice(0, -1).join(', ')} and ${seats[seats.length - 1]}`;
+}
+
 // Translate a DAO failure result into a user-facing error message.
 function bookingErrorMessage(result) {
+  const seats = result.seats || [];
+  const many = seats.length > 1;
   switch (result.reason) {
-    case 'already_reserved': return `Seat ${result.seat} is already reserved by someone else`;
-    case 'too_early': return `Too early to re-reserve seat ${result.seat}, please wait a few seconds`;
-    case 'not_found': return `One of the requested seats does not exist`;
-    case 'not_enough': return `Not enough ${result.category} seats available (only ${result.available} left)`;
-    default: return 'Reservation failed';
+    case 'already_reserved':
+      return `Seat${many ? 's' : ''} ${joinSeats(seats)} ${many ? 'are' : 'is'} already reserved by someone else`;
+    case 'too_early':
+      return `Too early to re-reserve seat${many ? 's' : ''} ${joinSeats(seats)}, please wait a few seconds`;
+    case 'not_found':
+      return `One of the requested seats does not exist`;
+    case 'not_enough':
+      return `Not enough ${result.category} seats available (only ${result.available} left)`;
+    default:
+      return 'Reservation failed';
   }
 }
 
@@ -172,9 +185,9 @@ app.get('/api/reservations/all', isLoggedIn, isActingAdmin, async (req, res) => 
 app.post('/api/reservations', isLoggedIn,
   [
     check('seatIds').optional().isArray({ min: 1 }),
-    check('seatIds.*').optional().isInt({ min: 1 }),
+    check('seatIds.*').optional().isInt({ min: 1 }).toInt(),
     check('category').optional().isIn(['premium', 'normal']),
-    check('count').optional().isInt({ min: 1 }),
+    check('count').optional().isInt({ min: 1 }).toInt(),
   ],
   async (req, res) => {
     const errors = validationResult(req).formatWith(errorFormatter);
@@ -213,7 +226,7 @@ app.post('/api/reservations/:id/seats', isLoggedIn,
   [
     check('id').isInt({ min: 1 }).toInt(), // ID sanitization is required.
     check('seatIds').isArray({ min: 1 }),
-    check('seatIds.*').isInt({ min: 1 }),
+    check('seatIds.*').isInt({ min: 1 }).toInt(),
   ],
   async (req, res) => {
     const errors = validationResult(req).formatWith(errorFormatter);
@@ -246,7 +259,7 @@ app.delete('/api/reservations/:id/seats', isLoggedIn,
   [
     check('id').isInt({ min: 1 }).toInt(),
     check('seatIds').isArray({ min: 1 }),
-    check('seatIds.*').isInt({ min: 1 }),
+    check('seatIds.*').isInt({ min: 1 }).toInt(),
   ],
   async (req, res) => {
     const errors = validationResult(req).formatWith(errorFormatter);
