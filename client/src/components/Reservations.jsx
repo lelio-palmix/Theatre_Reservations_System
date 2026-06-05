@@ -282,7 +282,7 @@ function ReservationsPage(props) {
 
       {reservations.length === 0 ? (
         <Alert variant="info">
-          {mine ? 'You have no reservations yet.' : 'There are no reservations.'}
+          {mine ? 'You have no reservations yet.' : 'There are no reservations in the system!'}
         </Alert>
       ) : (
         reservations.map((r) => (
