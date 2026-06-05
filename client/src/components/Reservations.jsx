@@ -273,7 +273,7 @@ function ReservationsPage(props) {
 
   return (
     <div className="my-2">
-      <h2 className="mb-4">{mine ? 'My reservations' : 'All reservations'}</h2>
+      <h2 className="mb-4">{mine ? 'My reservations' : 'Reservations from all users'}</h2>
 
       {feedback &&
         <Alert variant={feedback.type} dismissible onClose={() => setFeedback(null)}>
