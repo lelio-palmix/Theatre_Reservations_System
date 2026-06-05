@@ -83,8 +83,7 @@ function AdminChoice(props) {
         <h2 className="my-3">You are an administrator</h2>
         <p>
           Do you want to act as an administrator? This lets you manage
-          reservations of any user and requires a second authentication factor
-          (2FA). Otherwise you can continue as a normal user.
+          reservations of all other users and requires a second authentication factor: otherwise you can continue as a normal user.
         </p>
         <Button onClick={props.onProceed}>
           Yes, continue with 2FA
