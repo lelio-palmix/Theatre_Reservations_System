@@ -67,7 +67,7 @@ function AuthProvider({ children }) {
   const logout = async () => {
     try {
       await API.logOut();
-    } catch (e) {
+    } catch {
       // Ignore errors, we want to log out locally even if the server call fails.
     } finally { // Always clear the state and navigate to login, even if the server call fails.
       setUser(null);
