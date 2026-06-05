@@ -1,11 +1,10 @@
-/* Second booking mechanism: ask for a number of seats of a given category.
-   The server picks the seats (same row when possible) and we just report the
-   outcome to the parent.                                                      */
-
 import { useState } from 'react';
 import { Form, Button, Row, Col } from 'react-bootstrap';
 import API from '../API';
 
+/* Second booking mechanism: ask for a number of seats of a given category.
+   The server picks the seats (same row when possible) and we just report the
+   outcome to the parent.                                                      */
 function BookingForm(props) {
   const [category, setCategory] = useState('normal');
   const [count, setCount] = useState(1);

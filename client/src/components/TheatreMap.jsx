@@ -1,6 +1,6 @@
 import './TheatreMap.css';
 
-// Map a state name to its CSS modifier class.
+// Map a state name to its CSS class.
 const STATE_CLASS = {
   available: 'seat--available',
   occupied: 'seat--occupied',
@@ -10,7 +10,7 @@ const STATE_CLASS = {
   remove: 'seat--remove',
 };
 
-// Group the (already position-ordered) seats by row label, preserving order.
+// Group the seats by row label, preserving order.
 function groupByRow(seats) {
   const order = [];
   const byLabel = new Map();
@@ -25,6 +25,7 @@ function groupByRow(seats) {
   return order;
 }
 
+/* A single seat in the map, rendered as a button with custom colors and clickability. */
 function Seat(props) {
   const clickable = !!props.onSeatClick && props.state !== 'occupied';
   const classes = ['seat'];
@@ -48,6 +49,7 @@ function Seat(props) {
   );
 }
 
+/* A theatre map, showing the seats in a grid layout. */
 function TheatreMap(props) {
   const rows = groupByRow(props.seats);
 

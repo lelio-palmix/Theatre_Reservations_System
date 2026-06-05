@@ -3,7 +3,6 @@
    GenericLayout  : the navigation bar plus an <Outlet> for the routed page.
    NotFoundLayout : shown for unknown routes, with a clear way back.
    LoginPage      : drives the login flow.
-   
 */
 
 import { useState } from 'react';

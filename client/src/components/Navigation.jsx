@@ -3,6 +3,8 @@ import { Link, NavLink } from 'react-router';
 import { useAuth } from '../contexts/AuthContext';
 import { LoginButton, LogoutButton } from './Auth';
 
+/* The navigation bar, shown on all pages except the login page. It adapts to the user's
+   authentication state. */
 function Navigation() {
   const { user, loggedIn, loggedInTotp } = useAuth();
 
@@ -24,7 +26,9 @@ function Navigation() {
                 Map
               </Nav.Link>
 
-              {loggedIn &&
+              {/* An acting admin manages other users' reservations via "All Reservations",
+                  not their own, so the "My Reservations" entry is hidden for them. */}
+              {loggedIn && !(user?.isAdmin && loggedInTotp) &&
                 <Nav.Link as={NavLink} to="/reservations" end>
                   <i className="bi bi-ticket-perforated-fill me-2" />
                   My Reservations

@@ -5,9 +5,8 @@ import { TheatreMap, MapLegend } from './TheatreMap';
 import { useAuth } from '../contexts/AuthContext';
 import API from '../API';
 
-/* A single reservation in the list, showing its seats and creation date, and offering buttons to manage or delete it.
-*  The `owner` is shown only in the all-users list; the manage/delete buttons appear only when `canManage` is true.
-*/
+/* A single reservation in the list, showing its seats and creation date, and offering 
+   buttons to manage or delete it. */
 function ReservationCard(props) {
   const { reservation, owner, onManage, onDelete, busy, canManage } = props;
   return (
@@ -32,7 +31,7 @@ function ReservationCard(props) {
               ))}
             </div>
           </div>
-          {canManage && (
+          {canManage ? (
             <Stack direction="horizontal" gap={2} className="mt-2">
               <Button size="sm" onClick={() => onManage(reservation)} disabled={busy}>
                 Manage on map
@@ -42,6 +41,8 @@ function ReservationCard(props) {
                 Delete
               </Button>
             </Stack>
+          ) : (
+            <span className="text-muted small mt-2">Acting as admin: cannot edit</span>
           )}
         </div>
       </Card.Body>
@@ -49,7 +50,7 @@ function ReservationCard(props) {
   );
 }
 
-/* ----- The map-based editor for a single reservation -------------------- */
+/* The map-based editor for a single reservation */
 function ReservationManager(props) {
   const { reservation, owner, onBack, onChanged } = props;
   const [seats, setSeats] = useState([]);            // full theatre map
@@ -263,10 +264,10 @@ function ReservationsPage(props) {
   const { mine } = props;
   const { user, loggedInTotp } = useAuth();
 
-  // An admin acting with 2FA may modify/delete ANY reservation (their own and other
-  // users'); creating a new one stays forbidden. Everyone else manages only their own.
+  // An admin acting with 2FA may modify/delete only OTHER users' reservations, never their
+  // own (to manage their own they log in as a normal user). Everyone else manages only their own.
   const actingAdmin = !!(user?.isAdmin && loggedInTotp);
-  const canManage = actingAdmin || mine;
+  const canManage = (r) => actingAdmin ? (!mine && r.userId !== user.id) : mine;
 
   const [reservations, setReservations] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -368,7 +369,7 @@ function ReservationsPage(props) {
                 onManage={setManaged}
                 onDelete={handleDelete}
                 busy={busy}
-                canManage={canManage}
+                canManage={canManage(r)}
               />
             ))
           )}

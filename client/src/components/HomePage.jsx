@@ -5,6 +5,7 @@ import BookingForm from './BookingForm';
 import { useAuth } from '../contexts/AuthContext';
 import API from '../API';
 
+/* The home page, showing the theatre map and allowing to book seats. */
 function HomePage() {
   const { loggedIn, user, loggedInTotp } = useAuth();
 

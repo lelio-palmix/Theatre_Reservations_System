@@ -80,13 +80,12 @@ const isActingAdminReq = (req) => req.user.isAdmin && req.session.method === 'to
 
 /** Authorization for modifying/deleting an existing reservation.
  *  - A regular user (or an admin who has NOT done the TOTP step) may act only on their own reservations.
- *  - An acting admin (admin + TOTP) may modify/delete ANY reservation, their own included;
- *    creating a brand-new reservation is still forbidden..
+ *  - An acting admin (admin + TOTP) may act ONLY on other users' reservations, never their own
+ *    (to manage their own reservations, an admin logs in as a normal user).
  */
 function canModifyReservation(req, reservation) {
-  if (isActingAdminReq(req))
-    return true; 
-  return reservation.userId === req.user.id; 
+  const isOwner = reservation.userId === req.user.id;
+  return isActingAdminReq(req) ? !isOwner : isOwner;
 }
 
 /** Verify a TOTP token for a user, with replay protection via lastTotpStep. **/
@@ -276,8 +275,7 @@ app.delete('/api/reservations/:id/seats', isLoggedIn,
       if (!canModifyReservation(req, reservation))
         return res.status(403).json({ error: 'Not authorized to modify this reservation' });
 
-      // The release (40s lock) is recorded against the user who is removing the seats,
-      // but an admin acting with 2FA is exempt from it.
+      // The release (40s lock) is recorded against a normal user only.
       const result = await reservationDao.removeSeatsFromReservation(reservation.id, req.user.id, req.body.seatIds, isActingAdminReq(req));
       return res.json(result);
     } catch (err) {
