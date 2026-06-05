@@ -1,5 +1,5 @@
-import { useState, useEffect } from 'react';
-import { Alert, Button, Card, Spinner, Badge, Stack } from 'react-bootstrap';
+import { useState, useEffect, useMemo } from 'react';
+import { Alert, Button, ButtonGroup, Card, Form, Spinner, Badge, Stack } from 'react-bootstrap';
 import dayjs from 'dayjs';
 import { TheatreMap, MapLegend } from './TheatreMap';
 import { useAuth } from '../contexts/AuthContext';
@@ -215,6 +215,50 @@ function AllReservationsPage() {
   return <ReservationsPage mine={false} />;
 }
 
+/* Sort + category-filter controls shown above a reservation list: the list is
+   sorted by booking date and filtered by seat category, all on the client.    */
+function ReservationsToolbar(props) {
+  const { sortAsc, onSortChange, categories, onToggleCategory } = props;
+  return (
+    <div className="d-flex justify-content-between align-items-end flex-wrap gap-3 mb-3">
+      <div>
+        <ButtonGroup size="sm">
+          <Button
+            variant={!sortAsc ? 'primary' : 'outline-primary'}
+            onClick={() => onSortChange(false)}
+          >
+            <i className="bi bi-sort-down me-1" />Newest first
+          </Button>
+          <Button
+            variant={sortAsc ? 'primary' : 'outline-primary'}
+            onClick={() => onSortChange(true)}
+          >
+            <i className="bi bi-sort-up me-1" />Oldest first
+          </Button>
+        </ButtonGroup>
+      </div>
+      <div>
+        <Form.Check
+          inline
+          type="checkbox"
+          id="filter-premium"
+          label="Premium"
+          checked={categories.has('premium')}
+          onChange={() => onToggleCategory('premium')}
+        />
+        <Form.Check
+          inline
+          type="checkbox"
+          id="filter-standard"
+          label="Standard"
+          checked={categories.has('normal')}
+          onChange={() => onToggleCategory('normal')}
+        />
+      </div>
+    </div>
+  );
+}
+
 /* Shared implementation for both reservation lists. `mine` selects which
    endpoint to use and whether to show the owner.                             */
 function ReservationsPage(props) {
@@ -232,6 +276,28 @@ function ReservationsPage(props) {
   const [managed, setManaged] = useState(null); // reservation being edited
   const [feedback, setFeedback] = useState(null);
   const [busy, setBusy] = useState(false);
+
+  // List presentation: sort by booking date (newest first by default) and
+  // filter by the seat categories a reservation contains.
+  const [sortAsc, setSortAsc] = useState(false);
+  const [categories, setCategories] = useState(() => new Set(['premium', 'normal']));
+
+  const toggleCategory = (cat) => setCategories((prev) => {
+    const next = new Set(prev);
+    next.has(cat) ? next.delete(cat) : next.add(cat);
+    return next;
+  });
+
+  // Filter (keep reservations with at least one seat in a selected category)
+  // then sort by creation date. Derived from the loaded reservations.
+  const visibleReservations = useMemo(() => {
+    const filtered = reservations.filter((r) =>
+      r.seats.some((s) => categories.has(s.category)));
+    return filtered.sort((a, b) => {
+      const diff = dayjs(a.createdAt).valueOf() - dayjs(b.createdAt).valueOf();
+      return sortAsc ? diff : -diff;
+    });
+  }, [reservations, categories, sortAsc]); // Recompute only when any of the dependencies change.
 
   // A `silent` reload refreshes the data without showing the full-page spinner.
   // This matters while the editor is open: toggling `loading` here would unmount
@@ -285,17 +351,30 @@ function ReservationsPage(props) {
           {mine ? 'You have no reservations yet.' : 'There are no reservations in the system!'}
         </Alert>
       ) : (
-        reservations.map((r) => (
-          <ReservationCard
-            key={r.id}
-            reservation={r}
-            owner={mine ? null : r.username}
-            onManage={setManaged}
-            onDelete={handleDelete}
-            busy={busy}
-            canManage={canManage(r)}
+        <>
+          <ReservationsToolbar
+            sortAsc={sortAsc}
+            onSortChange={setSortAsc}
+            categories={categories}
+            onToggleCategory={toggleCategory}
           />
-        ))
+
+          {visibleReservations.length === 0 ? (
+            <Alert variant="info">No reservations match the selected categories.</Alert>
+          ) : (
+            visibleReservations.map((r) => (
+              <ReservationCard
+                key={r.id}
+                reservation={r}
+                owner={mine ? null : r.username}
+                onManage={setManaged}
+                onDelete={handleDelete}
+                busy={busy}
+                canManage={canManage(r)}
+              />
+            ))
+          )}
+        </>
       )}
     </div>
   );

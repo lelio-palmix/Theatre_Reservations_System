@@ -25,7 +25,7 @@ function Navigation() {
               </Nav.Link>
 
               {loggedIn &&
-                <Nav.Link as={NavLink} to="/reservations">
+                <Nav.Link as={NavLink} to="/reservations" end>
                   <i className="bi bi-ticket-perforated-fill me-2" />
                   My Reservations
                 </Nav.Link>
