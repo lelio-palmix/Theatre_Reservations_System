@@ -30,9 +30,9 @@
 - `POST /api/reservations/:id/seats` — owner/acting admin; param `:id`, body `{ seatIds: [int] }` (seats to add).
   Response: `{ success: true }`; `403`/`404`/`422` on auth, missing, or invalid input.
 - `DELETE /api/reservations/:id/seats` — owner/acting admin; param `:id`, body `{ seatIds: [int] }` (seats to remove).
-  Response: `{ success: true, deletedReservation }` (`true` if it became empty; starts the 40s re-book lock).
+  Response: `{ success: true, deletedReservation }` (`true` if it became empty; starts the 40s re-book lock, except for an admin acting with 2FA).
 - `DELETE /api/reservations/:id` — owner/acting admin; param `:id`, no body.
-  Response: `{ success: true }` (records a 40s release for every freed seat).
+  Response: `{ success: true }` (records a 40s release for every freed seat, except for an admin acting with 2FA).
 
 ### Sessions / Authentication
 
