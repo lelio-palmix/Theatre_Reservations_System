@@ -1,8 +1,4 @@
--- Enable foreign key constraints to maintain referential integrity
-
 PRAGMA foreign_keys = ON;
-
--- Drop existing tables so the script can be re-run from scratch
 
 DROP TABLE IF EXISTS seat_releases;
 DROP TABLE IF EXISTS reservations;
@@ -10,7 +6,7 @@ DROP TABLE IF EXISTS seats;
 DROP TABLE IF EXISTS rows;
 DROP TABLE IF EXISTS users;
 
--- Users table: stores accounts, authentication data and admin/2FA info
+-- Users table
 CREATE TABLE users (
   id          INTEGER PRIMARY KEY AUTOINCREMENT,    -- Unique user identifier
   username    TEXT    NOT NULL UNIQUE,              -- Unique username for login
@@ -21,7 +17,7 @@ CREATE TABLE users (
   last_totp_step INTEGER                            -- Last successful TOTP step, to prevent re-use of codes within the same time window
 );
 
--- Rows table: describes the physical rows of the theatre
+-- Rows table
 CREATE TABLE rows (
   id        INTEGER PRIMARY KEY AUTOINCREMENT,      -- Unique row identifier
   label     TEXT    NOT NULL UNIQUE,                -- Row label shown to users ('A'..'Z')
@@ -29,7 +25,7 @@ CREATE TABLE rows (
   num_seats INTEGER NOT NULL CHECK (num_seats >= 8) -- Number of seats in this row (at least 8)
 );
 
--- Reservations table: a booking made by a user (may include several seats)
+-- Reservations table
 CREATE TABLE reservations (
   id         INTEGER PRIMARY KEY AUTOINCREMENT,     -- Unique reservation identifier
   user_id    INTEGER NOT NULL,                      -- ID of the user who owns the reservation
@@ -37,7 +33,7 @@ CREATE TABLE reservations (
   FOREIGN KEY (user_id) REFERENCES users(id)        -- Links to the owning user
 );
 
--- Seats table: every individual seat; the reservation_id column links it to its booking
+-- Seats table
 CREATE TABLE seats (
   id             INTEGER PRIMARY KEY AUTOINCREMENT,                             -- Unique seat identifier
   row_id         INTEGER NOT NULL,                                              -- ID of the row this seat belongs to
@@ -49,7 +45,7 @@ CREATE TABLE seats (
   FOREIGN KEY (reservation_id) REFERENCES reservations(id) ON DELETE SET NULL   -- Free the seat if its reservation is deleted
 );
 
--- Seat_releases table: last time a user released a seat, for the 40s re-booking rule
+-- Seat_releases table
 CREATE TABLE seat_releases (
   user_id     INTEGER NOT NULL,                                                 -- ID of the user who released the seat
   seat_id     INTEGER NOT NULL,                                                 -- ID of the released seat
@@ -86,7 +82,6 @@ INSERT INTO reservations (id, user_id, created_at) VALUES
   (4, 3, '2026-05-23 18:45:00');   -- user1:  3 normal seats in row G
 
 -- Sample seats: generate seats 1..num_seats for each row; premium for rows in position 0-1, normal otherwise.
--- All seats start free (reservation_id = NULL); reserved seats are assigned right after.
 WITH RECURSIVE
   seq(n) AS (                                    -- Sequence 1..MAX(num_seats) used to enumerate seats
     SELECT 1
