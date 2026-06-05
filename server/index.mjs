@@ -42,10 +42,6 @@ passport.serializeUser(function (user, callback) { // "user" is the full user ob
 
 
 /** Deserializes the user starting from the ID saved in the session cookie.
- * Querying the DB on every request (instead of relying on static cookie data)
- * is a crucial security measure to:
- * 1. Verify the user's existence and permissions in REAL-TIME (admin revocation).
- * 2. Retrieve the updated value of 'lastTotpStep', which is essential to prevent replay attacks.
  */
 passport.deserializeUser(async (user, done) => { // Here "user" is actually the user ID, as set by serializeUser.
   try {
@@ -185,8 +181,7 @@ app.post('/api/reservations', isLoggedIn,
     if (!errors.isEmpty())
       return res.status(422).json({ error: 'Invalid input' });
 
-    // An acting admin (admin who completed 2FA) cannot book seats; booking is reserved
-    // for regular users and for admins who have NOT performed the TOTP second factor.
+    // An acting admin (admin who completed 2FA) cannot book seats.
     if (isActingAdminReq(req))
       return res.status(403).json({ error: 'An admin acting with 2FA cannot book seats' });
 
@@ -213,8 +208,7 @@ app.post('/api/reservations', isLoggedIn,
   }
 );
 
-// POST /api/reservations/:id/seats: Add seats to an existing reservation.
-// Owner can edit their own; an acting admin can edit anyone's.
+// POST /api/reservations/:id/seats: Add specific seats to an existing reservation.
 app.post('/api/reservations/:id/seats', isLoggedIn,
   [
     check('id').isInt({ min: 1 }).toInt(), // ID sanitization is required.
@@ -264,8 +258,6 @@ app.delete('/api/reservations/:id/seats', isLoggedIn,
       if (!reservation)
         return res.status(404).json({ error: 'Reservation not found' });
 
-      // A regular user may modify only their own reservation; an acting admin may
-      // modify only OTHER users' reservations (never their own).
       if (!canModifyReservation(req, reservation))
         return res.status(403).json({ error: 'Not authorized to modify this reservation' });
 
@@ -292,8 +284,6 @@ app.delete('/api/reservations/:id', isLoggedIn,
       if (!reservation)
         return res.status(404).json({ error: 'Reservation not found' });
 
-      // A regular user may delete only their own reservation; an acting admin may
-      // delete only OTHER users' reservations (never their own).
       if (!canModifyReservation(req, reservation))
         return res.status(403).json({ error: 'Not authorized to delete this reservation' });
 
