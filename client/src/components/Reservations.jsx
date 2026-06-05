@@ -6,7 +6,7 @@ import { useAuth } from '../contexts/AuthContext';
 import API from '../API';
 
 /* A single reservation in the list, showing its seats and creation date, and offering buttons to manage or delete it.
-*  The `owner` prop is only shown for acting admins, and `onManage` is disabled for non-admins.
+*  The `owner` is shown only in the all-users list; the manage/delete buttons appear only when `canManage` is true.
 */
 function ReservationCard(props) {
   const { reservation, owner, onManage, onDelete, busy, canManage } = props;
@@ -32,7 +32,7 @@ function ReservationCard(props) {
               ))}
             </div>
           </div>
-          {canManage ? (
+          {canManage && (
             <Stack direction="horizontal" gap={2} className="mt-2">
               <Button size="sm" onClick={() => onManage(reservation)} disabled={busy}>
                 Manage on map
@@ -42,8 +42,6 @@ function ReservationCard(props) {
                 Delete
               </Button>
             </Stack>
-          ) : (
-            <span className="text-muted small mt-2">Acting as admin: cannot edit</span>
           )}
         </div>
       </Card.Body>
@@ -265,10 +263,10 @@ function ReservationsPage(props) {
   const { mine } = props;
   const { user, loggedInTotp } = useAuth();
 
-  // An admin acting with 2FA may modify/delete only other users' reservations, never
-  // their own. Everyone else manages only their own reservations.
+  // An admin acting with 2FA may modify/delete ANY reservation (their own and other
+  // users'); creating a new one stays forbidden. Everyone else manages only their own.
   const actingAdmin = !!(user?.isAdmin && loggedInTotp);
-  const canManage = (r) => actingAdmin ? (!mine && r.userId !== user.id) : mine;
+  const canManage = actingAdmin || mine;
 
   const [reservations, setReservations] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -370,7 +368,7 @@ function ReservationsPage(props) {
                 onManage={setManaged}
                 onDelete={handleDelete}
                 busy={busy}
-                canManage={canManage(r)}
+                canManage={canManage}
               />
             ))
           )}

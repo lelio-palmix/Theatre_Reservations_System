@@ -80,11 +80,13 @@ const isActingAdminReq = (req) => req.user.isAdmin && req.session.method === 'to
 
 /** Authorization for modifying/deleting an existing reservation.
  *  - A regular user (or an admin who has NOT done the TOTP step) may act only on their own reservations.
- *  - An acting admin (admin + TOTP) may act ONLY on other users' reservations, never their own.
+ *  - An acting admin (admin + TOTP) may modify/delete ANY reservation, their own included;
+ *    creating a brand-new reservation is still forbidden..
  */
 function canModifyReservation(req, reservation) {
-  const isOwner = reservation.userId === req.user.id;
-  return isActingAdminReq(req) ? !isOwner : isOwner;
+  if (isActingAdminReq(req))
+    return true; 
+  return reservation.userId === req.user.id; 
 }
 
 /** Verify a TOTP token for a user, with replay protection via lastTotpStep. **/
