@@ -276,8 +276,9 @@ app.delete('/api/reservations/:id/seats', isLoggedIn,
       if (!canModifyReservation(req, reservation))
         return res.status(403).json({ error: 'Not authorized to modify this reservation' });
 
-      // The release (40s lock) is recorded against the user who is removing the seats.
-      const result = await reservationDao.removeSeatsFromReservation(reservation.id, req.user.id, req.body.seatIds);
+      // The release (40s lock) is recorded against the user who is removing the seats,
+      // but an admin acting with 2FA is exempt from it.
+      const result = await reservationDao.removeSeatsFromReservation(reservation.id, req.user.id, req.body.seatIds, isActingAdminReq(req));
       return res.json(result);
     } catch (err) {
       console.error(err);
@@ -302,7 +303,7 @@ app.delete('/api/reservations/:id', isLoggedIn,
       if (!canModifyReservation(req, reservation))
         return res.status(403).json({ error: 'Not authorized to delete this reservation' });
 
-      const result = await reservationDao.deleteReservation(reservation.id, req.user.id);
+      const result = await reservationDao.deleteReservation(reservation.id, req.user.id, isActingAdminReq(req));
       return res.json(result);
     } catch (err) {
       console.error(err);

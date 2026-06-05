@@ -285,10 +285,11 @@ const deleteReservationRow = (reservationId) => {
 };
 
 // Remove a set of seats from a reservation, recording releases and deleting the reservation if it becomes empty.
-const removeSeatsFromReservation = async (reservationId, releasingUserId, seatIds) => {
+// The 40s re-booking lock does not apply to an admin acting with 2FA; for them no release is recorded.
+const removeSeatsFromReservation = async (reservationId, releasingUserId, seatIds, releasingUserIsActingAdmin = false) => {
   for (const seatId of seatIds) {
     const wasFreed = await freeSeatOfReservation(seatId, reservationId);
-    if (wasFreed)
+    if (wasFreed && !releasingUserIsActingAdmin)
       await recordRelease(releasingUserId, seatId); // only release seats actually in this reservation
   }
   // If no seats remain, delete the empty reservation.
@@ -299,11 +300,13 @@ const removeSeatsFromReservation = async (reservationId, releasingUserId, seatId
 };
 
 // Delete a reservation with all its seats, recording releases for all of them.
-
-const deleteReservation = async (reservationId, releasingUserId) => {
-  const seats = await getReservationSeats(reservationId);
-  for (const s of seats)
-    await recordRelease(releasingUserId, s.id);
+// As above, an admin acting with 2FA is exempt from the 40s re-booking lock, so no release is recorded.
+const deleteReservation = async (reservationId, releasingUserId, releasingUserIsActingAdmin = false) => {
+  if (!releasingUserIsActingAdmin) {
+    const seats = await getReservationSeats(reservationId);
+    for (const s of seats)
+      await recordRelease(releasingUserId, s.id);
+  }
   await deleteReservationRow(reservationId);
   return { success: true };
 };
