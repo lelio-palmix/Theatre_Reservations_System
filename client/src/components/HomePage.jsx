@@ -19,6 +19,7 @@ function HomePage() {
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState('');
   const [feedback, setFeedback] = useState(null); // { type, text }
+  const [centerFeedback, setCenterFeedback] = useState(null); // booking-form result, shown centered in the foreground
   const [waiting, setWaiting] = useState(false);
 
   const loadSeats = () => {
@@ -81,9 +82,9 @@ function HomePage() {
       .finally(() => setWaiting(false));
   };
 
-  // Result coming from the by-number form.
+  // Result coming from the by-number form (shown as a centered, foreground alert).
   const onBookingResult = (result) => {
-    setFeedback({ type: result.type, text: result.text });
+    setCenterFeedback({ type: result.type, text: result.text });
     if (result.changed) {
       setSelected(new Set());
       loadSeats();
@@ -105,6 +106,26 @@ function HomePage() {
         <Alert variant={feedback.type} dismissible onClose={() => setFeedback(null)}>
           {feedback.text}
         </Alert>}
+
+      {centerFeedback &&
+        <div
+          onClick={() => setCenterFeedback(null)}
+          style={{
+            position: 'fixed', inset: 0, zIndex: 1080,
+            display: 'flex', alignItems: 'center', justifyContent: 'center',
+            backgroundColor: 'rgba(0, 0, 0, 0.5)',
+          }}>
+          {/* Stop the click on the alert from closing it via the backdrop. */}
+          <Alert
+            variant={centerFeedback.type}
+            dismissible
+            onClose={() => setCenterFeedback(null)}
+            onClick={(ev) => ev.stopPropagation()}
+            className="m-0 shadow"
+            style={{ maxWidth: '90%', minWidth: '300px' }}>
+            {centerFeedback.text}
+          </Alert>
+        </div>}
 
       <div style={{ overflowX: 'auto' }}>
         {/* Auto overflow for responsive design */}
