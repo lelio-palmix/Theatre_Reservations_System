@@ -18,8 +18,7 @@ function HomePage() {
   const [selected, setSelected] = useState(new Set()); // seat ids selected to book
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState('');
-  const [feedback, setFeedback] = useState(null); // { type, text }
-  const [centerFeedback, setCenterFeedback] = useState(null); // booking-form result, shown centered in the foreground
+  const [feedback, setFeedback] = useState(null); // booking result, shown as a centered foreground alert: { type, text }
   const [waiting, setWaiting] = useState(false);
 
   const loadSeats = () => {
@@ -82,9 +81,9 @@ function HomePage() {
       .finally(() => setWaiting(false));
   };
 
-  // Result coming from the by-number form (shown as a centered, foreground alert).
+  // Result coming from the by-number form (shown with the same foreground alert).
   const onBookingResult = (result) => {
-    setCenterFeedback({ type: result.type, text: result.text });
+    setFeedback({ type: result.type, text: result.text });
     if (result.changed) {
       setSelected(new Set());
       loadSeats();
@@ -102,14 +101,11 @@ function HomePage() {
   return (
     <div className="my-2">
 
+      {/* Every booking result (map selection or by-number) is shown with the
+          same centered, foreground alert, dismissed by a click anywhere. */}
       {feedback &&
-        <Alert variant={feedback.type} dismissible onClose={() => setFeedback(null)}>
-          {feedback.text}
-        </Alert>}
-
-      {centerFeedback &&
         <div
-          onClick={() => setCenterFeedback(null)}
+          onClick={() => setFeedback(null)}
           style={{
             position: 'fixed', inset: 0, zIndex: 1080,
             display: 'flex', alignItems: 'center', justifyContent: 'center',
@@ -117,13 +113,13 @@ function HomePage() {
           }}>
           {/* Stop the click on the alert from closing it via the backdrop. */}
           <Alert
-            variant={centerFeedback.type}
+            variant={feedback.type}
             dismissible
-            onClose={() => setCenterFeedback(null)}
+            onClose={() => setFeedback(null)}
             onClick={(ev) => ev.stopPropagation()}
             className="m-0 shadow"
             style={{ maxWidth: '90%', minWidth: '300px' }}>
-            {centerFeedback.text}
+            {feedback.text}
           </Alert>
         </div>}
 
