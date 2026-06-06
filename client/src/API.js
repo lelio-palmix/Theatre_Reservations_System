@@ -32,7 +32,7 @@ async function getJson(httpResponsePromise) {
 function getErrorMessage(err) {
   if (!err)
     return 'Unknown error';
-  if (err.error)
+  if (typeof err.error === 'string')
     return err.error;
 
   // Express-validator returns an array of validation errors, each with a msg field.

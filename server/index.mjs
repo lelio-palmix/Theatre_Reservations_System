@@ -65,14 +65,14 @@ app.use(passport.authenticate('session'));
 const isLoggedIn = (req, res, next) => {
   if (req.isAuthenticated())
     return next();
-  return res.status(401).json({ error: 'You are not authenticated' });
+  return res.status(401).json({ error: 'Not authenticated' });
 };
 
 /** User must be 1) An admin (already authenticated) and 2) Have completed the TOTP step. **/
 const isActingAdmin = (req, res, next) => {
   if (req.user.isAdmin && req.session.method === 'totp')
     return next();
-  return res.status(403).json({ error: 'You are not authorized to view this page' });
+  return res.status(403).json({ error: 'Admin 2FA required' });
 };
 
 /** True when the request comes from an admin who has completed the TOTP second factor. **/
@@ -107,11 +107,6 @@ function verifyTotpToken(user, token) {
 }
 
 /*** Utility ***/
-
-// Format express-validator errors as strings.
-const errorFormatter = ({ location, msg, param }) => {
-  return `${location}[${param}]: ${msg}`;
-};
 
 // Join seat labels in a human-friendly way: "A1", "A1 and A2", "A1, A2 and A3".
 function joinSeats(seats) {
@@ -186,18 +181,18 @@ app.get('/api/reservations/all', isLoggedIn, isActingAdmin, async (req, res) => 
 app.post('/api/reservations', isLoggedIn,
   [
     check('seatIds').optional().isArray({ min: 1 }),
-    check('seatIds.*').optional().isInt({ min: 1 }).toInt(),
+    check('seatIds.*').optional().isInt({ min: 1 }).toInt(), // ID sanitization is required.
     check('category').optional().isIn(['premium', 'normal']),
     check('count').optional().isInt({ min: 1 }).toInt(),
   ],
   async (req, res) => {
-    const errors = validationResult(req).formatWith(errorFormatter);
+    const errors = validationResult(req);
     if (!errors.isEmpty())
       return res.status(422).json({ error: 'Invalid input' });
 
-    // An acting admin (admin who completed 2FA) cannot book seats.
+    // An acting admin (admin who completed 2FA) cannot create new reservations.
     if (isActingAdminReq(req))
-      return res.status(403).json({ error: 'An admin acting with 2FA cannot book seats' });
+      return res.status(403).json({ error: 'An admin acting with 2FA cannot create new reservations' });
 
     const { seatIds, category, count } = req.body;
 
@@ -213,7 +208,7 @@ app.post('/api/reservations', isLoggedIn,
         : await reservationDao.createReservationByNumber(req.user.id, category, count);
 
       if (!result.success)
-        return res.status(422).json({ error: bookingErrorMessage(result), ...result });
+        return res.status(422).json({ error: bookingErrorMessage(result) });
       return res.json(result);
     } catch (err) {
       console.error(err);
@@ -225,16 +220,17 @@ app.post('/api/reservations', isLoggedIn,
 // POST /api/reservations/:id/seats: Add specific seats to an existing reservation.
 app.post('/api/reservations/:id/seats', isLoggedIn,
   [
-    check('id').isInt({ min: 1 }).toInt(), // ID sanitization is required.
+    check('id').isInt({ min: 1 }).toInt(),
     check('seatIds').isArray({ min: 1 }),
     check('seatIds.*').isInt({ min: 1 }).toInt(),
   ],
   async (req, res) => {
-    const errors = validationResult(req).formatWith(errorFormatter);
+    const errors = validationResult(req);
     if (!errors.isEmpty())
       return res.status(422).json({ error: 'Invalid input' });
 
     try {
+      // First we check if the reservation exists.
       const reservation = await reservationDao.getReservationById(req.params.id);
       if (!reservation)
         return res.status(404).json({ error: 'Reservation not found' });
@@ -246,7 +242,7 @@ app.post('/api/reservations/:id/seats', isLoggedIn,
 
       const result = await reservationDao.addSeatsToReservation(reservation.id, req.user.id, req.body.seatIds);
       if (!result.success)
-        return res.status(422).json({ error: bookingErrorMessage(result), ...result });
+        return res.status(422).json({ error: bookingErrorMessage(result) });
       return res.json(result);
     } catch (err) {
       console.error(err);
@@ -263,7 +259,7 @@ app.delete('/api/reservations/:id/seats', isLoggedIn,
     check('seatIds.*').isInt({ min: 1 }).toInt(),
   ],
   async (req, res) => {
-    const errors = validationResult(req).formatWith(errorFormatter);
+    const errors = validationResult(req);
     if (!errors.isEmpty())
       return res.status(422).json({ error: 'Invalid input' });
 
@@ -289,7 +285,7 @@ app.delete('/api/reservations/:id/seats', isLoggedIn,
 app.delete('/api/reservations/:id', isLoggedIn,
   [check('id').isInt({ min: 1 }).toInt()],
   async (req, res) => {
-    const errors = validationResult(req).formatWith(errorFormatter);
+    const errors = validationResult(req);
     if (!errors.isEmpty())
       return res.status(422).json({ error: 'Invalid input' });
 
@@ -318,7 +314,7 @@ app.post('/api/sessions', function (req, res, next) {
     if (err)
       return next(err);
     if (!user)
-      return res.status(401).json({ error: info });
+      return res.status(401).json({ error: 'Incorrect username or password' });
     req.login(user, (err) => {
       if (err)
         return next(err);
@@ -358,12 +354,12 @@ app.delete('/api/sessions/current', (req, res) => {
 app.post('/api/login-totp', isLoggedIn,
   [check('code').isLength({ min: 6, max: 6 }).isNumeric()],
   async (req, res) => {
-    const errors = validationResult(req).formatWith(errorFormatter);
+    const errors = validationResult(req);
     if (!errors.isEmpty())
       return res.status(422).json({ error: 'Invalid input' });
 
     if (!req.user.totp_secret)
-      return res.status(400).json({ error: 'Cannot authenticate with TOTP' });
+      return res.status(403).json({ error: 'Cannot authenticate with TOTP' });
 
     const success = verifyTotpToken(req.user, req.body.code);
     if (!success)
@@ -376,7 +372,7 @@ app.post('/api/login-totp', isLoggedIn,
       console.error(err);
       return res.status(500).json({ error: 'Internal server error' });
     }
-    return res.json({ otp: 'authorized' });
+    return res.json({ success: true });
   }
 );
 
