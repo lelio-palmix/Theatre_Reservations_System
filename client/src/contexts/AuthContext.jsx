@@ -22,7 +22,25 @@ function AuthProvider({ children }) {
   // login page on protected routes during the initial load.
   const [loading, setLoading] = useState(true);
 
+  // Set when a 401 dropped an active session, to let the login page explain why
+  // the user landed there.
+  const [sessionExpired, setSessionExpired] = useState(false);
+
   const navigate = useNavigate();
+
+  // If an API call reports 401 while the user is logged in, the session was lost.
+  useEffect(() => {
+    API.setUnauthorizedHandler(() => {
+      if (loggedIn) {
+        setUser(null);
+        setLoggedIn(false);
+        setLoggedInTotp(false);
+        setSessionExpired(true);
+        navigate('/login');
+      }
+    });
+    return () => API.setUnauthorizedHandler(null);
+  }, [loggedIn, navigate]);
 
   // Check the existing session ONCE, when the app is mounted.
   useEffect(() => {
@@ -53,6 +71,7 @@ function AuthProvider({ children }) {
     setUser(user);
     setLoggedIn(true);
     setLoggedInTotp(false);
+    setSessionExpired(false); // For a fresh login it's not set.
     return user;
   };
 
@@ -77,7 +96,10 @@ function AuthProvider({ children }) {
     }
   };
 
-  const value = { user, loggedIn, loggedInTotp, loading, login, logout, verifyTotp };
+  const value = {
+    user, loggedIn, loggedInTotp, loading, login, logout, verifyTotp,
+    sessionExpired, dismissSessionExpired: () => setSessionExpired(false),
+  };
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

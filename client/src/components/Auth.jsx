@@ -6,7 +6,9 @@ import API from '../API';
 
 /* Username + password login form. */
 function LoginForm() {
-  const { login } = useAuth();
+  // sessionExpired comes from the auth context, set whenever a 401 dropped the
+  // session.
+  const { login, sessionExpired, dismissSessionExpired } = useAuth();
   const navigate = useNavigate();
 
   const [username, setUsername] = useState('admin1');
@@ -36,6 +38,10 @@ function LoginForm() {
       <Col md={6} lg={5}>
         <h2 className="my-3">Login</h2>
         <Form onSubmit={handleSubmit}>
+          {sessionExpired &&
+            <Alert variant="warning" dismissible onClose={dismissSessionExpired}>
+              Your session has expired. Please log in again.
+            </Alert>}
           {errorMessage &&
             <Alert variant="danger" dismissible onClose={() => setErrorMessage('')}>
               {errorMessage}

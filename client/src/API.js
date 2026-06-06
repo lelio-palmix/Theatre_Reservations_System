@@ -1,9 +1,17 @@
 const SERVER_URL = 'http://localhost:3001/api/';
 
+// Optional handler invoked whenever an API call returns 401.
+let unauthorizedHandler = null;
+function setUnauthorizedHandler(handler) {
+  unauthorizedHandler = handler;
+}
+
 /**
  * Utility to parse the HTTP response sent by the server.
+ * Pass { skipAuthHandler: true } for the authentication endpoints, where a 401
+ * is an expected wrong-credentials answer and not a lost session.
  */
-async function getJson(httpResponsePromise) {
+async function getJson(httpResponsePromise, { skipAuthHandler = false } = {}) {
   let response;
   try {
     response = await httpResponsePromise;
@@ -22,6 +30,10 @@ async function getJson(httpResponsePromise) {
   if (response.ok) {
     return body;
   }
+  // A 401 on a non-auth endpoint means the session is gone: we reset the auth
+  // state to reflect the logout.
+  if (!skipAuthHandler && response.status === 401 && unauthorizedHandler)
+    unauthorizedHandler();
   // Error: the body carries the error message.
   throw body;
 }
@@ -126,7 +138,7 @@ const logIn = async (credentials) => {
     credentials: 'include',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(credentials),
-  }));
+  }), { skipAuthHandler: true });
 };
 
 // Second factor: send the 6-digit TOTP code. Marks the session as admin-acting.
@@ -136,7 +148,7 @@ const logInTotp = async (code) => {
     credentials: 'include',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ code }),
-  }));
+  }), { skipAuthHandler: true });
 };
 
 // Info about the current session. Returns { id, username, isAdmin, canDoTotp, isTotp }.
@@ -154,6 +166,7 @@ const logOut = async () => {
 
 const API = {
   getErrorMessage,
+  setUnauthorizedHandler,
   getRows, getSeats,
   getMyReservations, getAllReservations,
   createReservationBySeats, createReservationByNumber,
