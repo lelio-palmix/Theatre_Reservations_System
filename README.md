@@ -2,15 +2,7 @@
 # "Theatre" - Web Application Exam
 ### Student: s353536 PALMISANO LELIO 
 
-## Client-side (React Routes)
-
-- Route `/`: home page showing the theatre map. Guests see the seats and their status in read-only mode; logged-in users can click free seats to select them and confirm a booking, or book by number and category.
-- Route `/login`: login page. Handles the whole authentication flow: username/password, then for admins the choice to act as admin with the TOTP step.
-- Route `/reservations`: the current user's reservations, with a map-based editor to add/remove seats or delete a reservation. Redirects to `/login` when not logged in.
-- Route `/reservations/all`: every reservation of every user, with the owner shown. Protected: redirects to `/login` unless the user is an admin who has completed 2FA (acting admin).
-- Route `*` (any other path): "page does not exist" view with a link back to the map.
-
-## Server-side (API endpoints)
+## 1. Server-side (API endpoints)
 
 ### Theatre layout (public)
 
@@ -44,6 +36,14 @@
   Response: `{}`.
 - `POST /api/login-totp` — body `{ code }` (6-digit 2FA code; marks the session acting-admin, with replay protection).
   Response: `{ otp: "authorized" }`; `401 { error }` on an invalid code.
+
+## 2. Client-side (React Routes)
+
+- Route `/`: home page showing the theatre map. Guests see the seats and their status in read-only mode; logged-in users can click free seats to select them and confirm a booking, or book by number and category.
+- Route `/login`: login page. Handles the whole authentication flow: username/password, then for admins the choice to act as admin with the TOTP step.
+- Route `/reservations`: the current user's reservations, with a map-based editor to add/remove seats or delete a reservation. Redirects to `/login` when not logged in.
+- Route `/reservations/all`: every reservation of every user, with the owner shown. Protected: redirects to `/login` unless the user is an admin who has completed 2FA (acting admin).
+- Route `*` (any other path): "page does not exist" view with a link back to the map.
 
 ## Database Tables
 
