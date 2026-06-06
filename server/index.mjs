@@ -120,7 +120,7 @@ function bookingErrorMessage(result) {
   const many = seats.length > 1;
   switch (result.reason) {
     case 'already_reserved':
-      return `Seat${many ? 's' : ''} ${joinSeats(seats)} ${many ? 'are' : 'is'} already reserved by someone else`;
+      return `Seat${many ? 's' : ''} ${joinSeats(seats)} ${many ? 'are' : 'is'} already booked in another reservation`;
     case 'too_early':
       return `Too early to re-reserve seat${many ? 's' : ''} ${joinSeats(seats)}, please wait a few seconds`;
     case 'not_found':
