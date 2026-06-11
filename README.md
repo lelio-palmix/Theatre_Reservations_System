@@ -18,9 +18,9 @@
 - `GET /api/reservations/all` — acting admin only; no parameters.
   Response: every reservation with owner `[{ id, createdAt, userId, username, seats: [...] }]`.
 - `POST /api/reservations` — body is **either** `{ seatIds: [int] }` **or** `{ category, count }` (exactly one).
-  Response: `{ success: true, reservationId }` (by-number also returns `seatIds`); `422 { error, reason }` on failure.
+  Response: `{ success: true, reservationId }` (by-number also returns `seatIds`); `422 { error }` on failure.
 - `POST /api/reservations/:id/seats` — owner/acting admin; param `:id`, body `{ seatIds: [int] }` (seats to add).
-  Response: `{ success: true }`; `403`/`404`/`422` on auth, missing, or invalid input.
+  Response: `{ success: true }`; `403`/`404`/`422` on auth, missing reservation, or invalid input / unavailable seats (already booked or within the 40s re-book lock).
 - `DELETE /api/reservations/:id/seats` — owner/acting admin; param `:id`, body `{ seatIds: [int] }` (seats to remove).
   Response: `{ success: true, deletedReservation }` (`true` if it became empty; starts the 40s re-book lock, except for an admin acting with 2FA).
 - `DELETE /api/reservations/:id` — owner/acting admin; param `:id`, no body.
@@ -35,7 +35,7 @@
 - `DELETE /api/sessions/current` — no parameters (logout).
   Response: `{}`.
 - `POST /api/login-totp` — body `{ code }` (6-digit 2FA code; marks the session acting-admin, with replay protection).
-  Response: `{ otp: "authorized" }`; `401 { error }` on an invalid code.
+  Response: `{ success: true }`; `401 { error }` on an invalid code.
 
 ### Database Tables
 
