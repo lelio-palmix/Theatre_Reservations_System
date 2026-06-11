@@ -42,7 +42,7 @@ function Seat(props) {
       className={classes.join(' ')}
       disabled={!clickable}
       onClick={clickable ? () => props.onSeatClick(props.seat) : undefined}
-      title={`${props.seat.row}${props.seat.number} – ${props.seat.category}${props.seat.occupied ? ' (occupied)' : ''}`}
+      title={`${props.seat.row}${props.seat.number} - ${props.seat.category}${props.seat.occupied ? ' (occupied)' : ''}`}
     >
       {props.seat.number}
     </button>

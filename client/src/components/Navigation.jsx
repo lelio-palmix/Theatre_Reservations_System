@@ -10,7 +10,7 @@ function Navigation() {
 
   return (
     <Navbar bg="dark" data-bs-theme="dark" className="mb-4">
-      <Container fluid>
+      <Container >
         <Navbar.Brand as={Link} to="/" className="me-5">
           <i className="bi bi-bank me-2" />
           Theatre Booking

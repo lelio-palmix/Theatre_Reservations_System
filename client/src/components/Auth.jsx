@@ -33,7 +33,7 @@ function LoginForm() {
 
   return (
     <Row className="justify-content-center">
-      <Col md={6} lg={5}>
+      <Col >
         <h2 className="my-3">Login</h2>
         <Form onSubmit={handleSubmit}>
           {sessionExpired &&
@@ -83,7 +83,7 @@ function AdminChoice(props) {
 
   return (
     <Row className="justify-content-center">
-      <Col md={7} lg={6}>
+      <Col >
         <h2 className="my-3">You are an administrator</h2>
         <p>
           Do you want to act as an administrator? This lets you manage
@@ -128,7 +128,7 @@ function TotpForm() {
 
   return (
     <Row className="justify-content-center">
-      <Col md={6} lg={5}>
+      <Col >
         <h2 className="my-3">Two-Factor Authentication</h2>
         <p>Please enter the 6-digit code from your authenticator app:</p>
         <Form onSubmit={handleSubmit}>

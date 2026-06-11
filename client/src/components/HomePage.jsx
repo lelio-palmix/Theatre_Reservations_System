@@ -15,10 +15,10 @@ function HomePage() {
   const canBook = loggedIn && !actingAdmin;
 
   const [seats, setSeats] = useState([]);
-  const [selected, setSelected] = useState(new Set()); // seat ids selected to book
+  const [selected, setSelected] = useState(new Set()); // Seat ids selected to book on the map.
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState('');
-  const [feedback, setFeedback] = useState(null); // booking result, shown as a centered foreground alert: { type, text }
+  const [feedback, setFeedback] = useState(null);
   const [waiting, setWaiting] = useState(false);
 
   const loadSeats = () => {
@@ -72,13 +72,14 @@ function HomePage() {
       .then(() => {
         setFeedback({ type: 'success', text: `Reservation confirmed: ${labels}. For more detail check in "My Reservations".` });
         setSelected(new Set());
-        loadSeats();
       })
       .catch((err) => {
         setFeedback({ type: 'danger', text: API.getErrorMessage(err) });
-        loadSeats(); // refresh: a rejected seat may now be occupied
       })
-      .finally(() => setWaiting(false));
+      .finally(() => {
+        loadSeats();
+        setWaiting(false);
+      });
   };
 
   // Result coming from the by-number form (shown with the same foreground alert).
@@ -108,8 +109,6 @@ function HomePage() {
   return (
     <div className="my-2">
 
-      {/* Every booking result (map selection or by-number) is shown with the
-          same centered, foreground alert, dismissed by a click anywhere. */}
       {feedback &&
         <div
           onClick={() => setFeedback(null)}
@@ -118,7 +117,6 @@ function HomePage() {
             display: 'flex', alignItems: 'center', justifyContent: 'center',
             backgroundColor: 'rgba(0, 0, 0, 0.5)',
           }}>
-          {/* Stop the click on the alert from closing it via the backdrop. */}
           <Alert
             variant={feedback.type}
             dismissible
@@ -130,8 +128,7 @@ function HomePage() {
           </Alert>
         </div>}
 
-      <div style={{ overflowX: 'auto' }}>
-        {/* Auto overflow for responsive design */}
+      <div>
         <TheatreMap
           seats={seats}
           getSeatState={getSeatState}
