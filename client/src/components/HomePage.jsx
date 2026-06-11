@@ -74,7 +74,7 @@ function HomePage() {
         setSelected(new Set());
       })
       .catch((err) => {
-        setFeedback({ type: 'danger', text: API.getErrorMessage(err) });
+        setFeedback({ type: 'danger', text: API.getErrorMessage(err) }); // If the reservation failed and the server was not down.
       })
       .finally(() => {
         loadSeats();
@@ -89,13 +89,11 @@ function HomePage() {
       const labels = seats.filter((s) => result.seatIds.includes(s.id))
         .map((s) => `${s.row}${s.number}`).join(', ');
       setFeedback({ type: 'success', text: `Reservation confirmed: ${labels}. For more detail check in "My Reservations".` });
-    } else {
-      setFeedback({ type: result.type, text: result.text });
     }
-    if (result.changed) {
+    if (result.changed)
       setSelected(new Set());
-      loadSeats();
-    }
+    
+    loadSeats();
   };
 
   if (loading) {
