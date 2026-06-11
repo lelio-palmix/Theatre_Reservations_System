@@ -1,8 +1,16 @@
 [![Review Assignment Due Date](https://classroom.github.com/assets/deadline-readme-button-22041afd0340ce965d47ae6ef1cefeee28c7c493a6346c4f15d667ab976d596c.svg)](https://classroom.github.com/a/qm-fpFT_)
-# "Theatre" - Web Application Exam
-### Student: s353536 PALMISANO LELIO 
+# Exam #1: "Theater"
+## Student: s353536 PALMISANO LELIO 
 
-## 1. Server-side (API endpoints)
+## React Client Application Routes
+
+- Route `/`: home page showing the theatre map. Guests see the seats and their status in read-only mode; logged-in users can click free seats to select them and confirm a booking, or book by number and category.
+- Route `/login`: login page. Handles the whole authentication flow: username/password, then for admins the choice to act as admin with the TOTP step.
+- Route `/reservations`: the current user's reservations, with a map-based editor to add/remove seats or delete a reservation. Redirects to `/login` when not logged in.
+- Route `/reservations/all`: every reservation of every user, with the owner shown. Protected: redirects to `/login` unless the user is an admin who has completed 2FA (acting admin).
+- Route `*` (any other path): "page does not exist" view with a link back to the map.
+
+## API Server
 
 ### Theatre layout (public)
 
@@ -37,21 +45,13 @@
 - `POST /api/login-totp` — body `{ code }` (6-digit 2FA code; marks the session acting-admin, with replay protection).
   Response: `{ success: true }`; `401 { error }` on an invalid code.
 
-### Database Tables
+## Database Tables
 
 - `users`: user accounts and authentication data: `id`, `username`, `hash`, `salt`, `is_admin` (admin flag), `totp_secret` (per-user 2FA secret, `NULL` for non-admins), `last_totp_step` (last accepted TOTP step, to block code re-use).
 - `rows`: the physical rows of the theatre: `id`, `label` (`A`..`G`), `position` (0-based order; positions 0 and 1 are premium), `num_seats`.
 - `reservations`: a booking made by a user (one or more seats): `id`, `user_id` (owner), `created_at`.
 - `seats`: every individual seat: `id`, `row_id`, `number`, `category` (`premium`/`normal`), `reservation_id` (owning reservation, `NULL` when the seat is free).
 - `seat_releases`: the last time a user released a seat, used to enforce the 40-second re-booking rule: `user_id`, `seat_id`, `released_at`.
-
-## 2. Client-side (React Routes)
-
-- Route `/`: home page showing the theatre map. Guests see the seats and their status in read-only mode; logged-in users can click free seats to select them and confirm a booking, or book by number and category.
-- Route `/login`: login page. Handles the whole authentication flow: username/password, then for admins the choice to act as admin with the TOTP step.
-- Route `/reservations`: the current user's reservations, with a map-based editor to add/remove seats or delete a reservation. Redirects to `/login` when not logged in.
-- Route `/reservations/all`: every reservation of every user, with the owner shown. Protected: redirects to `/login` unless the user is an admin who has completed 2FA (acting admin).
-- Route `*` (any other path): "page does not exist" view with a link back to the map.
 
 ## Main React Components
 
@@ -65,8 +65,7 @@
 - `MyReservationsPage` / `AllReservationsPage` / `ReservationManager` / `ReservationCard`: the two reservation lists (shared implementation) and the map-based editor to add/remove seats or delete a whole reservation.
 - `LoginForm` / `AdminChoice` / `TotpForm`: the three steps of the authentication flow (credentials, the admin's choice to use 2FA, and the TOTP code form).
 
-
-## Screenshots
+## Screenshot
 
 ### Theatre map (guest user)
 ![Theatre map, not authenticated](./img/map-guest.png)

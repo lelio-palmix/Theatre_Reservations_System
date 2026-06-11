@@ -89,6 +89,8 @@ function HomePage() {
       const labels = seats.filter((s) => result.seatIds.includes(s.id))
         .map((s) => `${s.row}${s.number}`).join(', ');
       setFeedback({ type: 'success', text: `Reservation confirmed: ${labels}. For more detail check in "My Reservations".` });
+    } else if (result.text) {
+      setFeedback({ type: result.type, text: result.text });
     }
     if (result.changed)
       setSelected(new Set());
