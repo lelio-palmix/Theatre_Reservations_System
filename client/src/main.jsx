@@ -5,7 +5,6 @@ import { BrowserRouter } from 'react-router';
 import App from './App.jsx';
 import { AuthProvider } from './contexts/AuthContext.jsx';
 
-// The AuthProvider is inside BrowserRouter because it uses useNavigate.
 createRoot(document.getElementById('root')).render(
   <StrictMode>
     <BrowserRouter>

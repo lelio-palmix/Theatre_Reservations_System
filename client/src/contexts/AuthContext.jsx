@@ -1,7 +1,3 @@
-/* Authentication context.Holds only the auth-related state (the logged-in user 
-** and whether the admin 2FA step was completed) and the methods to change it.
-*/
-
 import { createContext, useContext, useState, useEffect } from 'react';
 import { useNavigate } from 'react-router';
 import API from '../API';
@@ -18,8 +14,6 @@ function AuthProvider({ children }) {
   // Whether the admin (only) has also completed the TOTP step.
   const [loggedInTotp, setLoggedInTotp] = useState(false);
 
-  // True until the first session check has finished, to avoid a flash of the
-  // login page on protected routes during the initial load.
   const [loading, setLoading] = useState(true);
 
   // Set when a 401 dropped an active session, to let the login page explain why
@@ -42,7 +36,7 @@ function AuthProvider({ children }) {
     return () => API.setUnauthorizedHandler(null);
   }, [loggedIn, navigate]);
 
-  // Check the existing session ONCE, when the app is mounted.
+  // Check the existing session when the app is mounted.
   useEffect(() => {
     let isActive = true;
     API.getUserInfo()
@@ -64,8 +58,6 @@ function AuthProvider({ children }) {
   }, []);
 
   // Log in. Throws on failure so the form can show the error.
-  // Navigation is NOT done here: the /login page re-renders and decides where
-  // to go (admin choice, or straight to the map) based on the new state.
   const login = async (credentials) => {
     const user = await API.logIn(credentials);
     setUser(user);
@@ -87,7 +79,7 @@ function AuthProvider({ children }) {
     try {
       await API.logOut();
     } catch {
-      // Ignore errors, we want to log out locally even if the server call fails.
+      // Ignore errors, we want to log out the user anyway.
     } finally { // Always clear the state and navigate to login, even if the server call fails.
       setUser(null);
       setLoggedIn(false);
@@ -104,7 +96,7 @@ function AuthProvider({ children }) {
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 
-// Hook used by the components to read/act on the auth state.
+// Hook used by the components to access the auth state.
 function useAuth() {
   return useContext(AuthContext);
 }
