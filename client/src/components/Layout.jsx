@@ -43,6 +43,7 @@ function LoginPage() {
       ? <TotpForm />
       : <AdminChoice onProceed={() => setShowTotp(true)} />;
   }
+  // Step 3: Here the user (or admin) is logged in, so redirect to the map.
   return <Navigate replace to="/" />;
 }
 

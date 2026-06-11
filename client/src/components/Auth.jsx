@@ -6,12 +6,12 @@ import API from '../API';
 
 /* Username + password login form. */
 function LoginForm() {
-  // sessionExpired comes from the auth context, set whenever a 401 dropped the
-  // session.
+
+  // We get authentication functions and state from the AuthContext.
   const { login, sessionExpired, dismissSessionExpired } = useAuth();
   const navigate = useNavigate();
 
-  const [username, setUsername] = useState('admin1');
+  const [username, setUsername] = useState('user1');
   const [password, setPassword] = useState('pwd');
   const [errorMessage, setErrorMessage] = useState('');
   const [waiting, setWaiting] = useState(false);
@@ -26,8 +26,6 @@ function LoginForm() {
     }
 
     setWaiting(true);
-    // No navigation here: the LoginPage re-renders on the new auth state and
-    // decides where to go (admin choice or the theatre map).
     login({ username: username.trim(), password })
       .catch((err) => setErrorMessage(API.getErrorMessage(err)))
       .finally(() => setWaiting(false));
@@ -47,7 +45,7 @@ function LoginForm() {
               {errorMessage}
             </Alert>}
 
-          <Form.Group className="mb-3" controlId="login-username">
+          <Form.Group className="mb-3">
             <Form.Label>Username</Form.Label>
             <Form.Control
               type="text"
@@ -57,7 +55,7 @@ function LoginForm() {
             />
           </Form.Group>
 
-          <Form.Group className="mb-3" controlId="login-password">
+          <Form.Group className="mb-3">
             <Form.Label>Password</Form.Label>
             <Form.Control
               type="password"
@@ -78,8 +76,8 @@ function LoginForm() {
   );
 }
 
-/* Shown right after login, only to admins. The admin chooses whether to also
-   act as admin (which requires 2FA) or continue as a normal user.            */
+/* Shown right after login, only to admins. The admin chooses whether to act as
+ admin (which requires 2FA) or continue as a normal user.            */
 function AdminChoice(props) {
   const navigate = useNavigate();
 
@@ -139,7 +137,7 @@ function TotpForm() {
               {errorMessage}
             </Alert>}
 
-          <Form.Group className="mb-3" controlId="totp-code">
+          <Form.Group className="mb-3">
             <Form.Control
               type="text"
               inputMode="numeric"

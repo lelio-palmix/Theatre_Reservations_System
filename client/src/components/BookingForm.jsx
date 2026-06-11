@@ -2,9 +2,7 @@ import { useState } from 'react';
 import { Form, Button, Row, Col } from 'react-bootstrap';
 import API from '../API';
 
-/* Second booking mechanism: ask for a number of seats of a given category.
-   The server picks the seats (same row when possible) and we just report the
-   outcome to the parent.                                                      */
+/** Another way of booking seats, by specifying the category and number of seats. */
 function BookingForm(props) {
   const [category, setCategory] = useState('normal');
   const [count, setCount] = useState(1);
@@ -32,8 +30,8 @@ function BookingForm(props) {
 
   return (
     <Form onSubmit={handleSubmit}>
-      <Row className="g-2 align-items-end"> {/* Spacing and aligned labels and button. */}
-        <Col xs={6} sm={4}> {/* "xs" and "sm" are used for responsive design. */}
+      <Row className="g-2 align-items-end">
+        <Col >
           <Form.Group >
             <Form.Label>Category</Form.Label>
             <Form.Select value={category} onChange={(ev) => setCategory(ev.target.value)}>
@@ -42,7 +40,7 @@ function BookingForm(props) {
             </Form.Select>
           </Form.Group>
         </Col>
-        <Col xs={6} sm={4}>
+        <Col >
           <Form.Group> 
             <Form.Label>Number of seats</Form.Label>
             <Form.Control
@@ -54,8 +52,8 @@ function BookingForm(props) {
             /> 
           </Form.Group>
         </Col>
-        <Col xs={12} sm={4}>
-          <Button type="submit" className="w-100" disabled={waiting}> {/* Full width on small screens. */}
+        <Col >
+          <Button type="submit" className="w-100" disabled={waiting}>
             {waiting ? 'Booking…' : 'Book by number'}
           </Button>
         </Col>
