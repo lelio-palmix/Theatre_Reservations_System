@@ -285,12 +285,12 @@ const deleteReservationRow = (reservationId) => {
 };
 
 // Remove a set of seats from a reservation, recording releases and deleting the reservation if it becomes empty.
-// The 40s re-booking lock does not apply to an admin acting with 2FA; for them no release is recorded.
-const removeSeatsFromReservation = async (reservationId, releasingUserId, seatIds, releasingUserIsActingAdmin = false) => {
+// The 40s re-booking lock is always recorded against the reservation owner.
+const removeSeatsFromReservation = async (reservationId, ownerUserId, seatIds) => {
   for (const seatId of seatIds) {
     const wasFreed = await freeSeatOfReservation(seatId, reservationId);
-    if (wasFreed && !releasingUserIsActingAdmin)
-      await recordRelease(releasingUserId, seatId); // only release seats actually in this reservation
+    if (wasFreed)
+      await recordRelease(ownerUserId, seatId); // Only record a release if a seat was already freed.
   }
   // If no seats remain, delete the empty reservation.
   const remaining = await countReservationSeats(reservationId);
@@ -299,14 +299,12 @@ const removeSeatsFromReservation = async (reservationId, releasingUserId, seatId
   return { success: true, deletedReservation: remaining === 0 };
 };
 
-// Delete a reservation with all its seats, recording releases for all of them.
-// As above, an admin acting with 2FA is exempt from the 40s re-booking lock, so no release is recorded.
-const deleteReservation = async (reservationId, releasingUserId, releasingUserIsActingAdmin = false) => {
-  if (!releasingUserIsActingAdmin) {
-    const seats = await getReservationSeats(reservationId);
-    for (const s of seats)
-      await recordRelease(releasingUserId, s.id);
-  }
+// Delete a reservation with all its seats, recording a 40s release for each of them.
+// The release is always recorded against the reservation owner.
+const deleteReservation = async (reservationId, ownerUserId) => {
+  const seats = await getReservationSeats(reservationId);
+  for (const s of seats)
+    await recordRelease(ownerUserId, s.id);
   await deleteReservationRow(reservationId);
   return { success: true };
 };
