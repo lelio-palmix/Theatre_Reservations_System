@@ -7,7 +7,7 @@
 - Route `/`: home page showing the theatre map. Guests see the seats and their status in read-only mode; logged-in users can click free seats to select them and confirm a booking, or book by number and category.
 - Route `/login`: login page. Handles the whole authentication flow: username/password, then for admins the choice to act as admin with the TOTP step.
 - Route `/reservations`: the current user's reservations, with a map-based editor to add/remove seats or delete a reservation. Redirects to `/login` when not logged in.
-- Route `/reservations/all`: every reservation of every user, with the owner shown. Protected: redirects to `/login` unless the user is an admin who has completed 2FA (acting admin).
+- Route `/reservations/all`: every reservation of every user, with the owner shown. From here an acting admin can edit or delete other users' reservations, but never their own. Protected: redirects to `/login` unless the user is an admin who has completed 2FA (acting admin).
 - Route `*` (any other path): "page does not exist" view with a link back to the map.
 
 ## API Server
@@ -26,7 +26,7 @@
 - `GET /api/reservations/all` — acting admin only; no parameters.
   Response: every reservation with owner `[{ id, createdAt, userId, username, seats: [...] }]`.
 - `POST /api/reservations` — body is **either** `{ seatIds: [int] }` **or** `{ category, count }` (exactly one).
-  Response: `{ success: true, reservationId }` (by-number also returns `seatIds`); `422 { error }` on failure.
+  Response: `{ success: true, reservationId }` (by-number also returns `seatIds`); `422 { error }` on failure, `403` if an acting admin tries to create one.
 - `POST /api/reservations/:id/seats` — owner/acting admin; param `:id`, body `{ seatIds: [int] }` (seats to add).
   Response: `{ success: true }`; `403`/`404`/`422` on auth, missing reservation, or invalid input / unavailable seats (already booked or within the 40s re-book lock).
 - `DELETE /api/reservations/:id/seats` — owner/acting admin; param `:id`, body `{ seatIds: [int] }` (seats to remove).

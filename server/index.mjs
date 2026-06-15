@@ -54,7 +54,7 @@ passport.deserializeUser(async (user, done) => { // Here "user" is actually the 
 
 /** Creating the session */
 app.use(session({
-  secret: "f8c2a1e7b94d6035a2c1e9f4d7b08e35",
+  secret: "lelio",
   resave: false,
   saveUninitialized: false,
 }));
