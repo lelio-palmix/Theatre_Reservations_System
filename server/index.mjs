@@ -80,7 +80,7 @@ const isActingAdminReq = (req) => req.user.isAdmin && req.session.method === 'to
 
 /** Authorization for modifying/deleting an existing reservation.
  *  - A regular user (or an admin who has NOT done the TOTP step) may act only on their own reservations.
- *  - An acting admin (admin + TOTP) may act ONLY on other users' reservations, never their own
+ *  - An acting admin (admin + TOTP) may act only on other users' reservations, never their own
  *    (to manage their own reservations, an admin logs in as a normal user).
  */
 function canModifyReservation(req, reservation) {
@@ -108,7 +108,7 @@ function verifyTotpToken(user, token) {
 
 /*** Utility ***/
 
-// Join seat labels in a human-friendly way: "A1", "A1 and A2", "A1, A2 and A3".
+// Join seat labels in a human-friendly way.
 function joinSeats(seats) {
   if (seats.length <= 1) return seats[0] ?? '';
   return `${seats.slice(0, -1).join(', ')} and ${seats[seats.length - 1]}`;
@@ -134,7 +134,7 @@ function bookingErrorMessage(result) {
 
 /*** Theatre layout APIs (public) ***/
 
-// GET /api/rows: Get the rows of the theatre (public, no auth).
+// GET /api/rows: Get the rows of the theatre.
 app.get('/api/rows', async (req, res) => {
   try {
     const rows = await seatDao.listRows();
@@ -144,7 +144,7 @@ app.get('/api/rows', async (req, res) => {
   }
 });
 
-// GET /api/seats: Get all seats with booking status, for the public map (no auth).
+// GET /api/seats: Get all seats with booking status, for the public map.
 app.get('/api/seats', async (req, res) => {
   try {
     const seats = await seatDao.listSeatsWithStatus();
@@ -235,8 +235,7 @@ app.post('/api/reservations/:id/seats', isLoggedIn,
       if (!reservation)
         return res.status(404).json({ error: 'Reservation not found' });
 
-      // A regular user may modify only their own reservation; an acting admin may
-      // modify only OTHER users' reservations (never their own).
+      // Then we check if the user can edit this reservation.
       if (!canModifyReservation(req, reservation))
         return res.status(403).json({ error: 'Not authorized to modify this reservation' });
 

@@ -1,8 +1,5 @@
 
-/* Data Access Object (DAO) module for accessing reservations data,
-   including seat assignment and the business rules (same-row preference,
-   40-second re-booking lock).
-*/
+/* Data Access Object (DAO) module for accessing reservations data. */
 
 import db from '../db/db.mjs';
 import dayjs from 'dayjs';
@@ -87,7 +84,7 @@ const getReservationById = (reservationId) => {
 };
 
 
-// Seat ids the user released less than RELEASE_LOCK_SECONDS ago: still locked for them.
+// Seat ids the user released less than RELEASE_LOCK_SECONDS ago.
 const getLockedSeatIds = (userId) => {
   return new Promise((resolve, reject) => {
     // Calculate the cutoff timestamp: releases before this time are not relevant anymore.
@@ -117,9 +114,8 @@ const getSeatForCheck = (seatId) => {
 };
 
 // Validate that the requested seats are free and not locked for this user.
-// Collects ALL the offending seats so the user gets the full list (e.g. every
-// seat already taken), not just the first one. Returns { ok: true } or
-// { ok: false, reason, seats } reporting the most relevant problem found.
+// Returns { ok: true } or { ok: false, reason, seats } reporting the most 
+// relevant problem found.
 const validateSeatsAvailable = async (seatIds, userId) => {
   const locked = await getLockedSeatIds(userId);
   const notFound = [];
@@ -170,8 +166,6 @@ const assignSeats = (seatIds, reservationId) => {
 };
 
 // Record a release (starts the 40s lock for this user on this seat).
-// INSERT OR REPLACE overwrites any previous release for the same (user, seat),
-// thanks to the PRIMARY KEY (user_id, seat_id) on the seat_releases table.
 const recordRelease = (userId, seatId) => {
   return new Promise((resolve, reject) => {
     const now = dayjs().format('YYYY-MM-DD HH:mm:ss');
@@ -195,7 +189,7 @@ const createReservationBySeats = async (userId, seatIds) => {
   return { success: true, reservationId };
 };
 
-// This function is used again to create a new reservation also with the seats in a category, trying to fit them in the same row if possible.
+// This function is used to create a reservation also with the category (trying to fit them in the same row if possible).
 const pickSeatsByNumber = (userId, category, count) => {
   return new Promise((resolve, reject) => {
     getLockedSeatIds(userId).then((lockedSet) => {
@@ -210,11 +204,13 @@ const pickSeatsByNumber = (userId, category, count) => {
           reject(err);
           return;
         }
+        
+        // No enough seats available in this category.
         if (rows.length < count) {
           resolve({ ok: false, available: rows.length });
           return;
         }
-        // Try to fit all requested seats in a single row.
+        // Otherwise try to fit all requested seats in a single row.
         const byRow = new Map();
         for (const s of rows) {
           if (!byRow.has(s.row_id)) byRow.set(s.row_id, []);
@@ -225,7 +221,7 @@ const pickSeatsByNumber = (userId, category, count) => {
             resolve({ ok: true, seatIds: seats.slice(0, count) });
             return;
           }
-        // Otherwise any seats are acceptable.
+        // Alternatively, any seats are acceptable.
         resolve({ ok: true, seatIds: rows.slice(0, count).map((s) => s.id) });
       });
     }).catch(reject);
