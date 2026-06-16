@@ -79,8 +79,8 @@ const isActingAdmin = (req, res, next) => {
 const isActingAdminReq = (req) => req.user.isAdmin && req.session.method === 'totp';
 
 /** Authorization for modifying/deleting an existing reservation.
- *  - A regular user (or an admin who has NOT done the TOTP step) may act only on their own reservations.
- *  - An acting admin (admin + TOTP) may act only on other users' reservations, never their own
+ *  - A regular user (or admin with no TOTP) may act only on their own reservations.
+ *  - An acting admin (with TOTP) may act only on other users' reservations, never their own
  *    (to manage their own reservations, an admin logs in as a normal user).
  */
 function canModifyReservation(req, reservation) {
@@ -230,14 +230,11 @@ app.post('/api/reservations/:id/seats', isLoggedIn,
       return res.status(422).json({ error: 'Invalid input' });
 
     try {
-      // First we check if the reservation exists.
+      // "Not found" and "exists but not owned" return the same response, so an
+      // attacker cannot enumerate which reservation IDs exist in the system.
       const reservation = await reservationDao.getReservationById(req.params.id);
-      if (!reservation)
+      if (!reservation || !canModifyReservation(req, reservation))
         return res.status(404).json({ error: 'Reservation not found' });
-
-      // Then we check if the user can edit this reservation.
-      if (!canModifyReservation(req, reservation))
-        return res.status(403).json({ error: 'Not authorized to modify this reservation' });
 
       const result = await reservationDao.addSeatsToReservation(reservation.id, req.user.id, req.body.seatIds);
       if (!result.success)
@@ -264,11 +261,8 @@ app.delete('/api/reservations/:id/seats', isLoggedIn,
 
     try {
       const reservation = await reservationDao.getReservationById(req.params.id);
-      if (!reservation)
+      if (!reservation || !canModifyReservation(req, reservation))
         return res.status(404).json({ error: 'Reservation not found' });
-
-      if (!canModifyReservation(req, reservation))
-        return res.status(403).json({ error: 'Not authorized to modify this reservation' });
 
       const result = await reservationDao.removeSeatsFromReservation(reservation.id, reservation.userId, req.body.seatIds);
       return res.json(result);
@@ -289,11 +283,8 @@ app.delete('/api/reservations/:id', isLoggedIn,
 
     try {
       const reservation = await reservationDao.getReservationById(req.params.id);
-      if (!reservation)
+      if (!reservation || !canModifyReservation(req, reservation))
         return res.status(404).json({ error: 'Reservation not found' });
-
-      if (!canModifyReservation(req, reservation))
-        return res.status(403).json({ error: 'Not authorized to delete this reservation' });
 
       const result = await reservationDao.deleteReservation(reservation.id, reservation.userId);
       return res.json(result);
@@ -357,11 +348,11 @@ app.post('/api/login-totp', isLoggedIn,
       return res.status(422).json({ error: 'Invalid input' });
 
     if (!req.user.totp_secret)
-      return res.status(403).json({ error: 'Cannot authenticate with TOTP' });
+      return res.status(401).json({ error: 'Cannot authenticate with TOTP' });
 
     const success = verifyTotpToken(req.user, req.body.code);
     if (!success)
-      return res.status(401).json({ error: 'Invalid TOTP code' });
+      return res.status(401).json({ error: 'Cannot authenticate with TOTP' }); // Do not leak whether the user has TOTP enabled or not.
 
     req.session.method = 'totp';
     try {
