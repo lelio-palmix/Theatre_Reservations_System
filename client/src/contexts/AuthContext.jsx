@@ -8,10 +8,8 @@ function AuthProvider({ children }) {
   // The logged-in user: { id, username, isAdmin, canDoTotp, isTotp } or null.
   const [user, setUser] = useState(null);
 
-  // Whether a user is authenticated.
   const [loggedIn, setLoggedIn] = useState(false);
 
-  // Whether the admin (only) has also completed the TOTP step.
   const [loggedInTotp, setLoggedInTotp] = useState(false);
 
   const [loading, setLoading] = useState(true);
@@ -96,7 +94,6 @@ function AuthProvider({ children }) {
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 
-// Hook used by the components to access the auth state.
 function useAuth() {
   return useContext(AuthContext);
 }

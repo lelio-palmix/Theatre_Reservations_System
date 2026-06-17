@@ -58,12 +58,10 @@ function getErrorMessage(err) {
 
 /*** Theatre layout (public) ***/
 
-// All the rows of the theatre (id, label, position, numSeats).
 const getRows = async () => {
   return getJson(fetch(SERVER_URL + 'rows'));
 };
 
-// All the seats with their booking status (id, row, number, category, occupied).
 const getSeats = async () => {
   return getJson(fetch(SERVER_URL + 'seats'));
 };
@@ -71,17 +69,14 @@ const getSeats = async () => {
 
 /*** Reservations ***/
 
-// Reservations of the currently logged-in user.
 const getMyReservations = async () => {
   return getJson(fetch(SERVER_URL + 'reservations', { credentials: 'include' }));
 };
 
-// All reservations in the system (acting admin only).
 const getAllReservations = async () => {
   return getJson(fetch(SERVER_URL + 'reservations/all', { credentials: 'include' }));
 };
 
-// Create a reservation from an explicit set of seat ids (map selection).
 const createReservationBySeats = async (seatIds) => {
   return getJson(fetch(SERVER_URL + 'reservations', {
     method: 'POST',
@@ -91,7 +86,6 @@ const createReservationBySeats = async (seatIds) => {
   }));
 };
 
-// Create a reservation asking for a number of seats of one category.
 const createReservationByNumber = async (category, count) => {
   return getJson(fetch(SERVER_URL + 'reservations', {
     method: 'POST',
@@ -101,7 +95,6 @@ const createReservationByNumber = async (category, count) => {
   }));
 };
 
-// Add seats to an existing reservation.
 const addSeats = async (reservationId, seatIds) => {
   return getJson(fetch(SERVER_URL + `reservations/${reservationId}/seats`, {
     method: 'POST',
@@ -111,7 +104,6 @@ const addSeats = async (reservationId, seatIds) => {
   }));
 };
 
-// Remove specific seats from a reservation.
 const removeSeats = async (reservationId, seatIds) => {
   return getJson(fetch(SERVER_URL + `reservations/${reservationId}/seats`, {
     method: 'DELETE',
@@ -121,7 +113,6 @@ const removeSeats = async (reservationId, seatIds) => {
   }));
 };
 
-// Delete a whole reservation at once.
 const deleteReservation = async (reservationId) => {
   return getJson(fetch(SERVER_URL + `reservations/${reservationId}`, {
     method: 'DELETE',
@@ -131,7 +122,6 @@ const deleteReservation = async (reservationId) => {
 
 /*** Authentication / session ***/
 
-// Log in with username and password. Returns { id, username, isAdmin, canDoTotp }.
 const logIn = async (credentials) => {
   return getJson(fetch(SERVER_URL + 'sessions', {
     method: 'POST',
@@ -141,7 +131,6 @@ const logIn = async (credentials) => {
   }), { skipAuthHandler: true });
 };
 
-// Second factor: send the 6-digit TOTP code. Marks the session as admin-acting.
 const logInTotp = async (code) => {
   return getJson(fetch(SERVER_URL + 'login-totp', {
     method: 'POST',
@@ -151,12 +140,10 @@ const logInTotp = async (code) => {
   }), { skipAuthHandler: true });
 };
 
-// Info about the current session. Returns { id, username, isAdmin, canDoTotp, isTotp }.
 const getUserInfo = async () => {
   return getJson(fetch(SERVER_URL + 'sessions/current', { credentials: 'include' }));
 };
 
-// Log out.
 const logOut = async () => {
   return getJson(fetch(SERVER_URL + 'sessions/current', {
     method: 'DELETE',

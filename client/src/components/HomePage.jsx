@@ -5,13 +5,15 @@ import BookingForm from './BookingForm';
 import { useAuth } from '../contexts/AuthContext';
 import API from '../API';
 
+// Success message after a reservation, showing only how many seats were booked
+const reservationConfirmedText = (count) =>
+  `Reservation confirmed: ${count} ${count === 1 ? 'seat' : 'seats'}. For more detail check in "My Reservations".`;
+
 /* The home page, showing the theatre map and allowing to book seats. */
 function HomePage() {
-  const { loggedIn, user, loggedInTotp } = useAuth();
 
-  // An admin acting with 2FA cannot book seats: they only manage other users' reservations.
+  const { loggedIn, user, loggedInTotp } = useAuth();
   const actingAdmin = !!(user?.isAdmin && loggedInTotp);
-  // Seats can be selected and booked only by a logged-in user who is NOT an acting admin.
   const canBook = loggedIn && !actingAdmin;
 
   const [seats, setSeats] = useState([]);
@@ -36,7 +38,6 @@ function HomePage() {
       .finally(() => setLoading(false));
   };
 
-  // Load the theatre map once, on mount.
   useEffect(() => { loadSeats(); }, []);
 
   // Color rule for the map.
@@ -45,7 +46,7 @@ function HomePage() {
     return seat.occupied ? 'occupied' : 'available';
   };
 
-  // Toggle a free seat in/out of the selection (only for a user allowed to book).
+  // Toggle a free seat in/out of the selection.
   const onSeatClick = (seat) => {
     if (!canBook) return;
     setSelected((prev) => {
@@ -63,14 +64,10 @@ function HomePage() {
     const seatIds = [...selected];
     if (seatIds.length === 0) return;
 
-    // Labels for a friendly success message, taken from the loaded seats.
-    const labels = seats.filter((s) => selected.has(s.id))
-      .map((s) => `${s.row}${s.number}`).join(', ');
-
     setWaiting(true);
     API.createReservationBySeats(seatIds)
       .then(() => {
-        setFeedback({ type: 'success', text: `Reservation confirmed: ${labels}. For more detail check in "My Reservations".` });
+        setFeedback({ type: 'success', text: reservationConfirmedText(seatIds.length) });
         setSelected(new Set());
       })
       .catch((err) => {
@@ -82,13 +79,10 @@ function HomePage() {
       });
   };
 
-  // Result coming from the by-number form (shown with the same foreground alert).
+  // Result coming from the by-number form.
   const onBookingResult = (result) => {
     if (result.seatIds) {
-      // Success: show the seats the server picked by their labels.
-      const labels = seats.filter((s) => result.seatIds.includes(s.id))
-        .map((s) => `${s.row}${s.number}`).join(', ');
-      setFeedback({ type: 'success', text: `Reservation confirmed: ${labels}. For more detail check in "My Reservations".` });
+      setFeedback({ type: 'success', text: reservationConfirmedText(result.seatIds.length) });
     } else if (result.text) {
       setFeedback({ type: result.type, text: result.text });
     }
