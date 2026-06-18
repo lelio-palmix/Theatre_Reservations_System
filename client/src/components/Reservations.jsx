@@ -1,11 +1,30 @@
 import { useState, useEffect, useMemo } from 'react';
-import { Alert, Button, ButtonGroup, Card, Form, Spinner, Badge, Stack } from 'react-bootstrap';
+import { Alert, Button, ButtonGroup, Card, Form, Modal, Spinner, Badge, Stack } from 'react-bootstrap';
 import dayjs from 'dayjs';
 import { TheatreMap, MapLegend } from './TheatreMap';
 import { useAuth } from '../contexts/AuthContext';
 import API from '../API';
 
-/* A single reservation in the list, showing its seats and creation date, and offering 
+/* A simple confirmation popup shown before deleting a whole reservation. */
+function ConfirmDeleteModal(props) {
+  const { show, onConfirm, onCancel, busy } = props;
+  return (
+    <Modal show={show} onHide={onCancel} centered>
+      <Modal.Header closeButton>
+        <Modal.Title>Delete reservation</Modal.Title>
+      </Modal.Header>
+      <Modal.Body>
+        Are you sure you want to delete this entire reservation? This action cannot be undone.
+      </Modal.Body>
+      <Modal.Footer>
+        <Button variant="secondary" onClick={onCancel} disabled={busy}>Cancel</Button>
+        <Button variant="danger" onClick={onConfirm} disabled={busy}>Delete</Button>
+      </Modal.Footer>
+    </Modal>
+  );
+}
+
+/* A single reservation in the list, showing its seats and creation date, and offering
    buttons to manage or delete it. */
 function ReservationCard(props) {
   const { reservation, owner, onManage, onDelete, busy, canManage } = props;
@@ -63,6 +82,7 @@ function ReservationManager(props) {
   const [loadError, setLoadError] = useState('');
   const [feedback, setFeedback] = useState(null);
   const [waiting, setWaiting] = useState(false);
+  const [confirmDelete, setConfirmDelete] = useState(false); // delete-all confirmation popup
 
   const loadSeats = () => {
     setLoading(true);
@@ -152,7 +172,7 @@ function ReservationManager(props) {
     setWaiting(true);
     API.deleteReservation(reservation.id)
       .then(() => { onChanged(); onBack(); })
-      .catch((err) => setFeedback({ type: 'danger', text: API.getErrorMessage(err) }))
+      .catch((err) => { setFeedback({ type: 'danger', text: API.getErrorMessage(err) }); setConfirmDelete(false); })
       .finally(() => setWaiting(false));
   };
 
@@ -198,10 +218,17 @@ function ReservationManager(props) {
         <Button variant="danger" onClick={doRemove} disabled={toRemove.size === 0 || waiting}>
           Remove selected ({toRemove.size})
         </Button>
-        <Button variant="outline-danger" className="ms-auto" onClick={doDeleteAll} disabled={waiting}>
+        <Button variant="outline-danger" className="ms-auto" onClick={() => setConfirmDelete(true)} disabled={waiting}>
           Delete whole reservation
         </Button>
       </Stack>
+
+      <ConfirmDeleteModal
+        show={confirmDelete}
+        busy={waiting}
+        onConfirm={doDeleteAll}
+        onCancel={() => setConfirmDelete(false)}
+      />
     </div>
   );
 }
@@ -275,6 +302,7 @@ function ReservationsPage(props) {
   const [managed, setManaged] = useState(null); // reservation being edited
   const [feedback, setFeedback] = useState(null);
   const [busy, setBusy] = useState(false);
+  const [pendingDelete, setPendingDelete] = useState(null); // reservation awaiting delete confirmation
 
   // List presentation: sort by booking date (newest first by default) and
   // filter by the seat categories a reservation contains.
@@ -313,12 +341,12 @@ function ReservationsPage(props) {
   // Load the reservations once, on mount.
   useEffect(() => { load(); }, []);
 
-  const handleDelete = (reservation) => {
+  const confirmDelete = () => {
     setBusy(true);
-    API.deleteReservation(reservation.id)
+    API.deleteReservation(pendingDelete.id)
       .then(() => { setFeedback({ type: 'success', text: 'Reservation deleted.' }); load(); })
       .catch((err) => setFeedback({ type: 'danger', text: API.getErrorMessage(err) }))
-      .finally(() => setBusy(false));
+      .finally(() => { setBusy(false); setPendingDelete(null); });
   };
 
   if (loading) return <div className="my-4 text-center"><Spinner /></div>;
@@ -367,7 +395,7 @@ function ReservationsPage(props) {
                 reservation={r}
                 owner={mine ? null : r.username}
                 onManage={setManaged}
-                onDelete={handleDelete}
+                onDelete={setPendingDelete}
                 busy={busy}
                 canManage={canManage(r)}
               />
@@ -375,6 +403,13 @@ function ReservationsPage(props) {
           )}
         </>
       )}
+
+      <ConfirmDeleteModal
+        show={!!pendingDelete}
+        busy={busy}
+        onConfirm={confirmDelete}
+        onCancel={() => setPendingDelete(null)}
+      />
     </div>
   );
 }
